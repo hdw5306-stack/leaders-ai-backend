@@ -1096,6 +1096,32 @@
   @media (min-width: 720px) { .stage { padding-left: 36px; padding-right: 36px; } .stage:after { left: 36px; right: 36px; } }
   .save-bar { bottom: calc(62px + env(safe-area-inset-bottom)); z-index: 20; }
 
+  /* ---------- 학습 지식창고 ---------- */
+  .kb-sum { display: flex; gap: 10px; margin: 12px 0 10px; }
+  .kb-sum div { flex: 1; background: #fff; border: 1px solid var(--hair); border-radius: 14px; padding: 12px 6px; text-align: center; }
+  .kb-sum b { font-family: var(--serif); font-size: 26px; font-weight: 500; color: var(--navy); }
+  .kb-sum b small { font-family: inherit; font-size: 12px; color: var(--ink-muted); margin-left: 2px; font-weight: 400; }
+  .kb-sum span { display: block; font-size: 11px; color: var(--ink-muted); margin-top: 2px; }
+  .kb-cos { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .kb-cos span { font-size: 11.5px; background: #F4EEDC; color: #7A5F26; border-radius: 12px; padding: 3px 10px; }
+  .kb-status { margin-bottom: 8px; }
+  .kb-card { background: #fff; border: 1px solid var(--hair); border-radius: 16px; padding: 14px 14px 8px; margin-bottom: 12px; }
+  .kb-card.pri { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(197,171,119,.12); }
+  .kb-card h4 { margin: 0 0 4px; font-family: var(--serif); font-size: 15px; font-weight: 600; color: var(--navy); display: flex; align-items: center; gap: 8px; }
+  .kb-card h4 i { font-style: normal; font-family: "Noto Sans KR", sans-serif; font-size: 10.5px; font-weight: 700; background: var(--gold); color: var(--navy); border-radius: 10px; padding: 2px 8px; letter-spacing: .04em; }
+  .kb-tabs { display: flex; gap: 6px; margin: 8px 0 12px; }
+  .kb-tabs button { flex: 1; border: 1px solid var(--hair); background: #fff; border-radius: 18px; padding: 8px 0; font-family: inherit; font-size: 12.5px; cursor: pointer; color: var(--ink-muted); }
+  .kb-tabs button.on { background: var(--navy); color: var(--gold-soft); border-color: var(--navy); }
+  .kb-pane { display: none; }
+  .kb-pane.on { display: block; }
+  .kb-adv { background: #fff; border: 1px dashed #CFC7B0; border-radius: 16px; padding: 2px 14px 4px; margin-bottom: 12px; }
+  .kb-adv > summary { cursor: pointer; padding: 12px 0; font-size: 13px; font-weight: 700; color: var(--ink-muted); list-style: none; display: flex; align-items: center; }
+  .kb-adv > summary::-webkit-details-marker { display: none; }
+  .kb-adv > summary::after { content: '▾'; margin-left: auto; }
+  .kb-adv[open] > summary::after { content: '▴'; }
+  .kb-warn { background: #FFF6E3; border: 1px solid #ECCF93; color: #6E5116; border-radius: 12px; padding: 10px 12px; font-size: 12px; line-height: 1.6; margin: 4px 0 12px; }
+  .kb-card h4 { margin-bottom: 8px; }
+
 </style>
 </head>
 <body>
@@ -1602,29 +1628,33 @@
 
       <div class="settings-block" id="knowledgeBlock" style="display:none;">
         <div class="section-label">학습 지식창고</div>
-        <div class="admin-sub-title">블로그·영상·자료를 AI가 읽고 핵심 원칙, 절차, 판례, 주의점으로 정리해서 학습합니다. 원문은 저장하지 않고 정리된 내용과 출처만 보관합니다. 학습한 내용은 설계사들의 질문에 자동으로 활용됩니다. (상무님만 볼 수 있습니다)</div>
+        <div class="admin-sub-title">설계사가 AI 비서에게 질문했을 때 답의 근거가 되는 자료를 올리고 관리하는 곳입니다. 상품·보장의 근거는 약관 PDF와 공식 자료로 올려 주세요.</div>
 
-        <div class="admin-sub-title" style="font-weight:700;color:var(--navy);">① 네이버 블로그 학습</div>
+        <div class="kb-sum" id="kSummary"><div><b>-</b><span>약관</span></div><div><b>-</b><span>보험사</span></div><div><b>-</b><span>학습 자료</span></div></div>
+        <div class="kb-cos" id="kCos"></div>
+        <div class="admin-msg" id="kMsg"></div>
+        <div style="display:none;margin:-4px 0 10px;" id="kCancelWrap"><button type="button" id="kCancelBtn" class="admin-btn delete">학습 중지</button></div>
+        <pre id="kOut" style="display:none;white-space:pre-wrap;word-break:break-all;font-size:12px;line-height:1.5;background:#f4f1ea;border-radius:10px;padding:10px;margin:0 0 12px;max-height:260px;overflow:auto;"></pre>
+
+        
+        <div class="kb-card pri">
+          <h4>약관 올리기 <i>자주 사용</i></h4>
+                  <div class="admin-sub-title">약관 PDF를 한꺼번에 선택해서 올립니다. 글자를 그대로 쪽별로 보관하므로 비용이 거의 들지 않고, AI가 요약하지 않습니다. 파일 이름이 상품 이름으로 쓰이니 "보험사_상품명_약관.pdf"처럼 지어 주세요. 이미 올린 파일은 건너뜁니다. (글자가 선택되는 PDF, 파일당 40MB 이하)</div>
         <div class="admin-form">
-          <input type="text" id="kBlog" placeholder="블로그 주소 또는 아이디 (예: pth9420)">
-          <input type="text" id="kBlogName" placeholder="자료 이름 (예: 박태현 자금성 블로그)">
-          <input type="number" id="kBlogMax" value="100" min="1" max="2000" placeholder="학습할 글 수 (최신 글부터)">
-          <button type="button" id="kBlogTestBtn">먼저 1건 시험해보기 (저장 안 함)</button>
-          <button type="button" id="kBlogStartBtn">학습 시작</button>
+          <select id="kTermsCo"><option value="auto" selected>자동 판별 (권장) — 파일 내용에서 보험사·종류를 읽습니다</option><option value="">보험사 직접 선택…</option><option>삼성생명</option><option>한화생명</option><option>교보생명</option><option>DB생명</option><option>KB라이프생명</option><option>KDB생명</option><option>흥국생명</option><option>동양생명</option><option>ABL생명</option><option>라이나생명</option><option>하나생명</option><option>카디프생명</option><option>IBK생명</option><option>iM라이프생명</option><option>메트라이프생명</option><option>미래에셋생명</option><option>농협생명</option><option>신한라이프</option><option>처브라이프</option><option>푸본현대생명</option><option>AIA생명</option><option>메리츠화재</option><option>KB손해보험</option><option>현대해상</option><option>DB손해보험</option><option>흥국화재</option><option>하나손해보험</option><option>농협손해보험</option><option>삼성화재</option><option>롯데손해보험</option><option>AIG손해보험</option><option>한화손해보험</option></select>
+          <input type="file" id="kTermsFiles" accept=".pdf,application/pdf" multiple>
+          <button type="button" id="kTermsBtn">약관 올리기</button>
         </div>
 
-        <div class="admin-sub-title" style="font-weight:700;color:var(--navy);">② 유튜브 영상 학습</div>
-        <div class="admin-sub-title">영상 주소를 넣으면 자막을 자동으로 가져와 학습합니다. 자동으로 안 되면 영상 아래 "더보기 → 스크립트 표시"의 글을 복사해 아래 칸에 붙여넣으세요.</div>
-        <div class="admin-form">
-          <input type="text" id="kYtUrl" placeholder="유튜브 영상 주소">
-          <input type="text" id="kYtName" placeholder="자료 이름 (예: 정닥터)" value="정닥터">
-          <input type="text" id="kYtTitle" placeholder="영상 제목 (붙여넣기를 쓸 때만)">
-          <textarea id="kYtText" rows="3" placeholder="(선택) 영상 스크립트 붙여넣기"></textarea>
-          <button type="button" id="kYtBtn">영상 학습</button>
+        
         </div>
 
-        <div class="admin-sub-title" style="font-weight:700;color:var(--navy);">③ 첨부 파일(PDF) 학습</div>
-        <div class="admin-sub-title">표가 많은 자료(보험료 비교 가이드북 등)는 "이미지로 읽기"를 권장합니다. 36쪽 기준 약 5~10분 걸립니다.</div>
+        <div class="kb-card">
+          <h4>자료 학습</h4>
+          <div class="admin-sub-title">보험료 비교 가이드북, 사내 교육 자료 등을 AI가 읽고 정리해 학습합니다.</div>
+          <div class="kb-tabs"><button type="button" class="on" data-kt="pdf">PDF 파일</button><button type="button" data-kt="txt">글 붙여넣기</button></div>
+          <div class="kb-pane on" data-kp="pdf">
+                  <div class="admin-sub-title">표가 많은 자료(보험료 비교 가이드북 등)는 "이미지로 읽기"를 권장합니다. 36쪽 기준 약 5~10분 걸립니다.</div>
         <div class="admin-form">
           <input type="text" id="kPdfName" placeholder="자료 이름 (예: 엠금융 26.10 생명보험 가이드북)">
           <select id="kPdfMode">
@@ -1637,8 +1667,9 @@
           <button type="button" id="kPdfBtn">파일 학습</button>
         </div>
 
-        <div class="admin-sub-title" style="font-weight:700;color:var(--navy);">④ 글 붙여넣기 학습</div>
-        <div class="admin-form">
+        </div>
+          <div class="kb-pane" data-kp="txt">
+                  <div class="admin-form">
           <input type="text" id="kTxName" placeholder="자료 이름">
           <input type="text" id="kTxTitle" placeholder="제목">
           <input type="text" id="kTxUrl" placeholder="(선택) 출처 주소">
@@ -1646,16 +1677,52 @@
           <button type="button" id="kTxBtn">글 학습</button>
         </div>
 
-        <div class="admin-sub-title" style="font-weight:700;color:var(--navy);">⑥ 보험 약관 올리기 (여러 파일 한 번에)</div>
-        <div class="admin-sub-title">약관 PDF를 한꺼번에 선택해서 올립니다. 글자를 그대로 쪽별로 보관하므로 비용이 거의 들지 않고, AI가 요약하지 않습니다. 파일 이름이 상품 이름으로 쓰이니 "보험사_상품명_약관.pdf"처럼 지어 주세요. 이미 올린 파일은 건너뜁니다. (글자가 선택되는 PDF, 파일당 40MB 이하)</div>
-        <div class="admin-form">
-          <select id="kTermsCo"><option value="auto" selected>자동 판별 (권장) — 파일 내용에서 보험사·종류를 읽습니다</option><option value="">보험사 직접 선택…</option><option>삼성생명</option><option>한화생명</option><option>교보생명</option><option>DB생명</option><option>KB라이프생명</option><option>KDB생명</option><option>흥국생명</option><option>동양생명</option><option>ABL생명</option><option>라이나생명</option><option>하나생명</option><option>카디프생명</option><option>IBK생명</option><option>iM라이프생명</option><option>메트라이프생명</option><option>미래에셋생명</option><option>농협생명</option><option>신한라이프</option><option>처브라이프</option><option>푸본현대생명</option><option>AIA생명</option><option>메리츠화재</option><option>KB손해보험</option><option>현대해상</option><option>DB손해보험</option><option>흥국화재</option><option>하나손해보험</option><option>농협손해보험</option><option>삼성화재</option><option>롯데손해보험</option><option>AIG손해보험</option><option>한화손해보험</option></select>
-          <input type="file" id="kTermsFiles" accept=".pdf,application/pdf" multiple>
-          <button type="button" id="kTermsBtn">약관 올리기</button>
+        </div>
         </div>
 
-        <div class="admin-sub-title" style="font-weight:700;color:var(--navy);margin-top:6px;">⑤ 약관 공시실 접속 시험</div>
-        <div class="admin-sub-title">AI비서 서버가 보험사·협회 공시 사이트를 열 수 있는지 시험합니다. 한 줄에 주소 하나씩 입력하세요. (저장하지 않습니다)</div>
+        <div class="kb-card">
+          <h4>학습 현황</h4>
+          <div id="kList"></div>
+        <div class="admin-empty" id="kEmpty" style="display:none;">아직 학습한 자료가 없습니다.</div>
+
+        
+        </div>
+
+        <div class="kb-card">
+          <h4>검색 시험</h4>
+          <div class="admin-sub-title">학습한 내용이 질문에 맞게 찾아지는지 확인합니다.</div>
+          <div class="admin-form">
+          <input type="text" id="kSearchQ" placeholder="예: 40세 남자 정기보험 보험료 비교">
+          <button type="button" id="kSearchBtn">검색해보기</button>
+        </div>
+        </div>
+
+        <details class="kb-adv">
+          <summary>고급 도구 (블로그·영상 학습 · 접속 시험)</summary>
+          <div class="kb-warn">블로그와 영상 속 보험 설명은 정확성을 보장할 수 없습니다. <b>상담 노하우·화법 참고용으로만</b> 학습하고, 상품·보장의 근거는 약관 PDF나 공식 자료로 올려 주세요.</div>
+          <div class="admin-sub-title" style="font-weight:700;color:var(--navy);">네이버 블로그 학습</div>
+                  <div class="admin-form">
+          <input type="text" id="kBlog" placeholder="블로그 주소 또는 아이디 (예: pth9420)">
+          <input type="text" id="kBlogName" placeholder="자료 이름 (예: 박태현 자금성 블로그)">
+          <input type="number" id="kBlogMax" value="100" min="1" max="2000" placeholder="학습할 글 수 (최신 글부터)">
+          <button type="button" id="kBlogTestBtn">먼저 1건 시험해보기 (저장 안 함)</button>
+          <button type="button" id="kBlogStartBtn">학습 시작</button>
+        </div>
+
+        
+          <div class="admin-sub-title" style="font-weight:700;color:var(--navy);">유튜브 영상 학습</div>
+                  <div class="admin-sub-title">영상 주소를 넣으면 자막을 자동으로 가져와 학습합니다. 자동으로 안 되면 영상 아래 "더보기 → 스크립트 표시"의 글을 복사해 아래 칸에 붙여넣으세요.</div>
+        <div class="admin-form">
+          <input type="text" id="kYtUrl" placeholder="유튜브 영상 주소">
+          <input type="text" id="kYtName" placeholder="자료 이름 (예: 정닥터)" value="정닥터">
+          <input type="text" id="kYtTitle" placeholder="영상 제목 (붙여넣기를 쓸 때만)">
+          <textarea id="kYtText" rows="3" placeholder="(선택) 영상 스크립트 붙여넣기"></textarea>
+          <button type="button" id="kYtBtn">영상 학습</button>
+        </div>
+
+        
+          <div class="admin-sub-title" style="font-weight:700;color:var(--navy);margin-top:6px;">약관 공시실 접속 시험 (평소에는 쓰지 않습니다)</div>
+                  <div class="admin-sub-title">AI비서 서버가 보험사·협회 공시 사이트를 열 수 있는지 시험합니다. 한 줄에 주소 하나씩 입력하세요. (저장하지 않습니다)</div>
         <div class="admin-form">
           <textarea id="kProbeUrls" rows="6">https://pub.insure.or.kr
 https://kpub.knia.or.kr
@@ -1674,19 +1741,8 @@ https://www.idbins.com</textarea>
           <button type="button" id="kFuncBtn" style="margin-top:8px;">다운로드 방식 조사 실행</button>
         </div>
 
-        <div class="admin-msg" id="kMsg"></div>
-        <div style="display:none;margin:-4px 0 10px;" id="kCancelWrap"><button type="button" id="kCancelBtn" class="admin-btn delete">학습 중지</button></div>
-        <pre id="kOut" style="display:none;white-space:pre-wrap;word-break:break-all;font-size:12px;line-height:1.5;background:#f4f1ea;border-radius:10px;padding:10px;margin:0 0 12px;max-height:260px;overflow:auto;"></pre>
-
-        <div class="admin-sub-title" style="font-weight:700;color:var(--navy);">학습 현황</div>
-        <div id="kList"></div>
-        <div class="admin-empty" id="kEmpty" style="display:none;">아직 학습한 자료가 없습니다.</div>
-
-        <div class="admin-sub-title" style="font-weight:700;color:var(--navy);margin-top:10px;">검색 시험 (학습 내용이 질문에 맞게 찾아지는지 확인)</div>
-        <div class="admin-form">
-          <input type="text" id="kSearchQ" placeholder="예: 40세 남자 정기보험 보험료 비교">
-          <button type="button" id="kSearchBtn">검색해보기</button>
-        </div>
+        
+        </details>
       </div>
 
       <div class="settings-block" id="productDocBlock" style="display:none;">
@@ -3890,6 +3946,25 @@ function kOut(t) {
 }
 function kBusy(btn, on, label) { btn.disabled = on; if (label) btn.dataset.label = btn.dataset.label || btn.textContent; btn.textContent = on ? '처리 중…' : (btn.dataset.label || btn.textContent); }
 
+function kSummarize(items) {
+  const box = document.getElementById('kSummary'), cos = document.getElementById('kCos');
+  if (!box || !cos) return;
+  const terms = items.filter(r => r.source_type === 'terms');
+  const byCo = {};
+  terms.forEach(r => { const m = /^약관 · ([^·]+) · /.exec(r.source_name || ''); const co = m ? m[1].trim() : '보험사 미지정'; byCo[co] = (byCo[co] || 0) + (Number(r.docs) || 0); });
+  const termDocs = terms.reduce((a, r) => a + (Number(r.docs) || 0), 0);
+  const others = items.filter(r => r.source_type !== 'terms').reduce((a, r) => a + (Number(r.docs) || 0), 0);
+  box.innerHTML = `<div><b>${termDocs}<small>건</small></b><span>약관</span></div><div><b>${Object.keys(byCo).length}<small>곳</small></b><span>보험사</span></div><div><b>${others}<small>건</small></b><span>학습 자료</span></div>`;
+  cos.innerHTML = Object.keys(byCo).sort((a, b) => byCo[b] - byCo[a]).map(c => `<span>${escapeHtml(c)} ${byCo[c]}</span>`).join('');
+}
+function kTabsInit() {
+  document.querySelectorAll('#knowledgeBlock .kb-tabs button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#knowledgeBlock .kb-tabs button').forEach(x => x.classList.toggle('on', x === b));
+    document.querySelectorAll('#knowledgeBlock .kb-pane').forEach(p => p.classList.toggle('on', p.dataset.kp === b.dataset.kt));
+  }));
+}
+kTabsInit();
+
 async function renderKnowledge() {
   const listEl = document.getElementById('kList');
   const emptyEl = document.getElementById('kEmpty');
@@ -3897,6 +3972,7 @@ async function renderKnowledge() {
   listEl.innerHTML = '';
   try {
     const items = (await kFetch('/sources')).items || [];
+    kSummarize(items);
     if (!items.length) { emptyEl.style.display = 'block'; return; }
     emptyEl.style.display = 'none';
     items.forEach(row => {
