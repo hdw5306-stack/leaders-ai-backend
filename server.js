@@ -42,7 +42,6 @@ const scheduleRoutes = require('./schedule');
 const adminRoutes = require('./admin');
 const contentRoutes = require('./content');
 const branchRoutes = require('./branches');
-const incentiveReader = require('./incentive');
 
 const app = express();
 app.use(express.json({ limit: '5mb' }));
@@ -67,7 +66,6 @@ app.use((req, res, next) => {
   }
   res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-  res.setHeader('Vary', 'Origin');
   if (req.method === 'OPTIONS') return res.sendStatus(204);
   next();
 });
@@ -737,6 +735,278 @@ app.post('/api/vision', upload.single('file'), async (req, res) => {
 });
 
 // ── 3) 로그인 / 회원가입 ──────────────────────────────────────
+
+// ── 고객 맞춤 상품 PT (홈쇼핑 방송형) ─────────────────────────────
+// 고객 프로필(연령·경제상황·성격 등) + 보험사·상품을 받아, 장면별 화면 문구와 음성 해설,
+// 그리고 PT가 끝난 뒤 설계사가 이어갈 상담 가이드를 한 번에 만들어 줍니다.
+// 상품 내용은 등록된 약관·상품자료·학습 지식창고에서 찾은 것만 근거로 쓰고, 자료가 없으면 그 사실을 화면에 알립니다.
+const PT_BANNED = /(무조건|100\s*%\s*(보장|지급|환급)|절대\s*(안전|손해|걱정)|반드시\s*(지급|나옵니다|받)|손해\s*볼\s*일\s*없|원금\s*보장|국내\s*(최고|1위)|업계\s*(최고|1위)|지금\s*안\s*들면\s*후회)/;
+const PT_DISCLOSURE = '이 안내는 상품 이해를 돕기 위한 참고 자료입니다. 실제 보장 내용과 보험료는 가입 조건과 약관에 따라 달라질 수 있으니, 가입 전 상품설명서와 약관을 반드시 확인해 주세요.';
+const ptStr = (v, n) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim().slice(0, n);
+
+app.post('/api/pt/generate', async (req, res) => {
+  if (!process.env.OPENAI_API_KEY) return res.status(500).json({ error: 'OPENAI_API_KEY 환경변수가 설정되지 않았습니다.' });
+  const b = req.body || {};
+  const pf = b.profile || {}, pr = b.product || {};
+  const profile = {
+    age: ptStr(pf.age, 20), gender: ptStr(pf.gender, 10), job: maskPII(ptStr(pf.job, 40)), family: ptStr(pf.family, 40),
+    economy: ptStr(pf.economy, 40), personality: ptStr(pf.personality, 60), health: maskPII(ptStr(pf.health, 120)),
+    concern: maskPII(ptStr(pf.concern, 200)), memo: maskPII(ptStr(pf.memo, 300)),
+  };
+  const product = { company: ptStr(pr.company, 30), type: ptStr(pr.type, 30), name: ptStr(pr.name, 80) };
+  if (!product.company && !product.type && !product.name) return res.status(400).json({ error: '보험사나 상품 종류(또는 상품명)를 입력해 주세요.' });
+  const minutes = [3, 5, 8].includes(Number(b.minutes)) ? Number(b.minutes) : 5;
+  const sceneCount = { 3: 6, 5: 8, 8: 10 }[minutes];
+  const tone = b.tone === 'calm' ? 'calm' : 'live';
+
+  // 1) 근거 자료 찾기
+  let hits = [], docs = [];
+  try {
+    const q = `${product.company} ${product.type} ${product.name} 보장 내용 특약 지급 조건 면책 감액 갱신 보험료`.trim();
+    const company = product.company ? (knowledge.detectCompany(product.company) || product.company) : null;
+    hits = await knowledge.search(q, 10, 0.28, { company });
+    const skill = await knowledge.search(`${product.type} 상담 고객 ${profile.personality} 화법 설명 반론 대응 클로징`, 4, 0.35, {});
+    const seen = new Set(hits.map(h => h.id));
+    skill.filter(h => h.sourceType !== 'terms' && !seen.has(h.id)).forEach(h => hits.push(h));
+  } catch (e) { console.error('[PT] 지식 검색 오류:', e.message); }
+  try {
+    if (product.company) {
+      docs = (await pool.query('SELECT company, title, content, month FROM product_docs WHERE company ILIKE $1 ORDER BY month DESC, id LIMIT 3', [`%${product.company}%`])).rows;
+    }
+  } catch (e) { /* 상품자료가 없어도 진행 */ }
+  const productSources = hits.filter(h => h.sourceType === 'terms' && (!product.company || (h.company || '').includes(product.company) || product.company.includes(h.company || '@')));
+  const grounded = productSources.length > 0 || docs.length > 0;
+
+  const srcText = hits.map((h, i) => `[자료${i + 1}] (${h.company ? '[' + h.company + '] ' : ''}${h.sourceName} — ${h.title}${h.page ? ' p.' + h.page : ''})\n${String(h.content).slice(0, 1400)}`).join('\n\n')
+    + docs.map((d, i) => `\n\n[상품자료${i + 1}] ${d.company} — ${d.title} (${d.month})\n${String(d.content).slice(0, 3500)}`).join('');
+
+  const sys = `당신은 보험 설계사를 돕는 "상품 PT 방송 작가"입니다. 고객 앞에서 AI가 홈쇼핑 쇼호스트처럼 보험 상품을 설명하는 PT 방송 대본과, 방송이 끝난 뒤 설계사가 이어서 상담할 가이드를 만듭니다.
+반드시 지킬 원칙:
+1) 상품의 보장 내용·금액·조건·면책·갱신·환급 등 사실은 아래 [근거 자료]에 있는 것만 쓰세요. 근거에 없는 숫자·보장은 만들지 말고 "자료 확인 필요"라고 표시하세요. 근거 자료를 쓴 장면은 sourceRefs에 자료 번호를 넣으세요.
+2) ${grounded ? '이 상품의 근거 자료가 있습니다. 자료의 문구에 맞게 설명하세요.' : '이 상품의 근거 자료가 등록되어 있지 않습니다. 일반적인 상품군(' + (product.type || '해당 보험') + ') 지식으로만 구성하고, 첫 장면 headline 또는 bullets에서 "해당 상품 자료 미등록 — 일반 정보 기반"임을 분명히 밝히세요. 특정 상품의 구체적 보장·보험료는 단정하지 마세요.'}
+3) 금융소비자보호법 준수: 과장·단정("무조건", "100% 보장", "손해 볼 일 없다", "지금 안 들면 후회"), 불안 과다 조장, 타사 비방, 보험료 축소 안내를 쓰지 마세요. 장점과 함께 면책·감액·갱신·해지환급금·보험료 인상 가능성 같은 유의점도 균형 있게 넣으세요.
+4) 고객 맞춤: 연령·성별·직업·가족·경제상황·성격·걱정거리에 맞춰 강조점, 비유, 말투, 속도를 바꾸세요. 경제적으로 빠듯하면 보험료 부담·우선순위를, 여유 있으면 보장 범위·장기 관점을, 신중·분석형이면 근거·수치를, 감성형이면 가족 이야기를, 불안형이면 안심 중심으로(단 과장 금지), 미루는 유형이면 지금 정하면 좋은 이유를 현실적으로 설명하세요. 고객 개인정보(실명 등)는 쓰지 마세요.
+5) 방송 톤: ${tone === 'live' ? '활기차고 친근한 홈쇼핑 쇼호스트 톤이되, 과장하지 않고 신뢰를 주세요.' : '차분하고 신뢰감 있는 상담 톤으로 천천히 설명하세요.'} narration은 실제로 소리 내어 읽을 자연스러운 입말(존댓말, 숫자는 읽기 쉽게)로 2~4문장.
+6) 총 ${sceneCount}개 장면(약 ${minutes}분): 도입(관심 끌기·고객 상황 공감) → 필요성/문제 → 상품 소개 → 핵심 보장(2~3장면) → 고객 맞춤 포인트 → 유의사항(면책·갱신·환급 등) → 정리 및 다음 단계. 마지막 장면은 "이제 담당 설계사와 내 상황에 맞게 확인해 보세요"로 상담으로 자연스럽게 연결하세요.
+7) 이 PT는 설계사와의 상담을 돕는 자료입니다. 가입을 강요하지 마세요.
+
+JSON으로만 답하세요(다른 글 금지):
+{
+ "title":"방송 제목(25자 이내)", "tagline":"한 줄 소개",
+ "customerRead":{"summary":"고객 유형 한두 문장 요약(추정임을 표시)","needs":["핵심 니즈 2~3개"]},
+ "scenes":[{"kind":"hook|problem|product|coverage|fit|caution|wrap","headline":"화면 큰 제목(20자 이내)","bullets":["화면 문구 2~4개(각 28자 이내)"],"callout":null 또는 {"label":"강조 항목","value":"강조 값(자료에 있는 값만, 없으면 '자료 확인 필요')"},"visual":"heart|shield|wallet|family|hospital|chart|clock|check|home|star 중 하나","narration":"음성 해설","sourceRefs":[자료번호]}],
+ "agentGuide":{"opening":"PT 후 설계사가 처음 꺼낼 말","keyPoints":["설계사가 재확인할 핵심 3~5개"],"objections":[{"customer":"예상 반응","response":"추천 응대"}],"questions":["고객 니즈를 확인할 열린 질문 3개"],"closing":"자연스러운 다음 단계 제안 멘트","cautions":["불완전판매 방지 위해 꼭 설명·확인할 것"],"needsConfirm":["자료에 없어 설계사가 직접 확인해야 하는 항목"]}
+}
+
+[고객 프로필]
+${JSON.stringify(profile)}
+
+[상품]
+${JSON.stringify(product)}
+
+[근거 자료]
+${srcText || '(등록된 자료 없음)'}`;
+
+  try {
+    const r = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: process.env.ANALYSIS_MODEL || 'gpt-4.1', response_format: { type: 'json_object' },
+        temperature: 0.5, max_tokens: 5000,
+        messages: [{ role: 'system', content: sys }, { role: 'user', content: '위 조건으로 PT 대본을 만들어 주세요.' }],
+      }),
+    });
+    if (!r.ok) { const t = await r.text(); console.error('[PT] OpenAI 오류:', r.status, t.slice(0, 200)); return res.status(502).json({ error: 'AI 호출에 실패했습니다.' }); }
+    const d = await r.json();
+    let j; try { j = JSON.parse(d.choices?.[0]?.message?.content || '{}'); } catch (e) { return res.status(502).json({ error: 'AI 응답을 읽지 못했습니다. 다시 시도해 주세요.' }); }
+    const warnings = [];
+    const VIS = ['heart', 'shield', 'wallet', 'family', 'hospital', 'chart', 'clock', 'check', 'home', 'star'];
+    const scenes = (Array.isArray(j.scenes) ? j.scenes : []).slice(0, 12).map((sc, i) => {
+      const o = {
+        kind: ptStr(sc.kind, 12) || 'product', headline: ptStr(sc.headline, 40), bullets: (Array.isArray(sc.bullets) ? sc.bullets : []).slice(0, 4).map(x => ptStr(x, 60)).filter(Boolean),
+        callout: sc.callout && sc.callout.value ? { label: ptStr(sc.callout.label, 20), value: ptStr(sc.callout.value, 40) } : null,
+        visual: VIS.includes(sc.visual) ? sc.visual : 'star', narration: ptStr(sc.narration, 700),
+        sourceRefs: (Array.isArray(sc.sourceRefs) ? sc.sourceRefs : []).map(Number).filter(n => n >= 1 && n <= hits.length + docs.length),
+      };
+      const all = `${o.headline} ${o.bullets.join(' ')} ${o.narration}`;
+      const m = all.match(PT_BANNED);
+      if (m) warnings.push(`장면 ${i + 1}: "${m[0]}" 같은 단정·과장 표현이 있습니다. 검토 후 사용하세요.`);
+      return o;
+    }).filter(sc => sc.headline && sc.narration);
+    if (scenes.length < 3) return res.status(502).json({ error: 'PT 대본이 충분히 만들어지지 않았습니다. 다시 시도해 주세요.' });
+    const g = j.agentGuide || {};
+    const arr = (v, n, m) => (Array.isArray(v) ? v : []).slice(0, n).map(x => ptStr(x, m)).filter(Boolean);
+    const pt = {
+      title: ptStr(j.title, 50) || `${product.company} ${product.type} 맞춤 PT`, tagline: ptStr(j.tagline, 80),
+      customerRead: { summary: ptStr(j.customerRead && j.customerRead.summary, 300), needs: arr(j.customerRead && j.customerRead.needs, 4, 60) },
+      scenes, disclosure: PT_DISCLOSURE, grounded, warnings,
+      agentGuide: {
+        opening: ptStr(g.opening, 400), keyPoints: arr(g.keyPoints, 6, 160),
+        objections: (Array.isArray(g.objections) ? g.objections : []).slice(0, 5).map(o => ({ customer: ptStr(o && o.customer, 120), response: ptStr(o && o.response, 300) })).filter(o => o.customer),
+        questions: arr(g.questions, 4, 160), closing: ptStr(g.closing, 400), cautions: arr(g.cautions, 6, 200), needsConfirm: arr(g.needsConfirm, 6, 160),
+      },
+      sources: [...hits.map((h, i) => ({ n: i + 1, label: `${h.company ? '[' + h.company + '] ' : ''}${h.sourceName} — ${h.title}${h.page ? ' p.' + h.page : ''}` })),
+        ...docs.map((d, i) => ({ n: hits.length + i + 1, label: `[${d.company}] 상품자료 — ${d.title} (${d.month})` }))],
+      product, profile: { age: profile.age, gender: profile.gender, economy: profile.economy, personality: profile.personality },
+    };
+    console.log('[PT] 생성:', product.company, product.type, '| 장면', scenes.length, '| 근거', grounded, '| 자료', hits.length + docs.length);
+    res.json({ ok: true, pt });
+  } catch (e) {
+    console.error('[PT] 오류:', e.message);
+    res.status(500).json({ error: 'PT 생성 중 오류가 발생했습니다: ' + e.message });
+  }
+});
+
+
+// ── 상담 복기: 상담 녹음 → 글 변환 → 설계사 본인용 AI 코칭 ───────────────
+// 오디오는 메모리에서 글로 바꾼 직후 폐기하고 서버에 저장하지 않습니다.
+// 글은 개인정보(주민번호·전화번호 등)를 가린 상태로만 분석하며, 분석 결과는 요청한 화면으로만 돌려줍니다.
+const CR_HALLU = /(시청해\s*주셔서\s*감사|구독과\s*좋아요|자막\s*제공|MBC\s*뉴스|감사합니다\.?\s*$)/;
+app.post('/api/consult/transcribe', upload.single('audio'), async (req, res) => {
+  if (!process.env.OPENAI_API_KEY) return res.status(500).json({ error: 'OPENAI_API_KEY 환경변수가 설정되지 않았습니다.' });
+  if (!req.file || req.file.size < 1500) return res.json({ text: '' });
+  const ext = /^(webm|mp4|m4a|ogg|wav|mp3|mpeg)$/i.test(String(req.body.ext || '')) ? String(req.body.ext).toLowerCase() : 'webm';
+  const models = [process.env.CONSULT_STT_MODEL || 'gpt-4o-transcribe', 'whisper-1'];
+  for (const model of models) {
+    try {
+      const form = new FormData();
+      form.append('file', req.file.buffer, { filename: `segment.${ext}`, contentType: req.file.mimetype || `audio/${ext}` });
+      form.append('model', model);
+      form.append('language', 'ko');
+      form.append('prompt', '보험 설계사와 고객의 상담 대화입니다. 용어: 약관, 특약, 보험료, 진단비, 갱신, 면책, 해약환급금, 암, 종신, 실손.');
+      const r = await fetch('https://api.openai.com/v1/audio/transcriptions', { method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, ...form.getHeaders() }, body: form });
+      if (!r.ok) { console.error('[상담복기] STT', model, r.status, (await r.text()).slice(0, 160)); continue; }
+      const d = await r.json();
+      let text = maskPII(String(d.text || '').trim());
+      if (text.length < 40 && CR_HALLU.test(text)) text = '';   // 무음 구간에서 나오는 가짜 문장 제거
+      return res.json({ text });
+    } catch (e) { console.error('[상담복기] STT 오류', model, e.message); }
+  }
+  res.status(502).json({ error: '음성을 글로 바꾸지 못했습니다.' });
+});
+
+const crNorm = (t) => String(t || '').replace(/[\s"'“”‘’.,!?…·\-~()]/g, '');
+app.post('/api/consult/analyze', async (req, res) => {
+  if (!process.env.OPENAI_API_KEY) return res.status(500).json({ error: 'OPENAI_API_KEY 환경변수가 설정되지 않았습니다.' });
+  const b = req.body || {};
+  let transcript = maskPII(String(b.transcript || '')).trim();
+  if (transcript.length < 120) return res.status(400).json({ error: '녹음된 내용이 너무 짧아 분석할 수 없습니다. 상담을 조금 더 길게 녹음해 주세요.' });
+  if (transcript.length > 60000) transcript = transcript.slice(0, 30000) + '\n…(중간 생략)…\n' + transcript.slice(-30000);
+  const topic = maskPII(String(b.topic || '')).slice(0, 120), note = maskPII(String(b.note || '')).slice(0, 200);
+  const minutes = Math.max(0, Math.min(300, Number(b.minutes) || 0)), missing = Math.max(0, Number(b.missing) || 0);
+
+  let kb = '';
+  try {
+    const hits = (await knowledge.search(`보험 상담 화법 질문 반론 대응 클로징 ${topic}`, 4, 0.35, {})).filter(h => h.sourceType !== 'terms');
+    kb = hits.map((h, i) => `[참고${i + 1}] ${h.title}\n${String(h.content).slice(0, 900)}`).join('\n\n');
+  } catch (e) { /* 참고 자료 없이 진행 */ }
+
+  const sys = `당신은 보험 설계사의 상담을 복기해 주는 시니어 코치입니다. 아래는 설계사 본인이 녹음한 실제 상담의 글 기록입니다(음성 인식 결과라 오타가 있을 수 있고, 화자 표시가 없어 문맥으로 "설계사"와 "고객"을 추정해야 합니다). 이 분석은 설계사 본인만 봅니다. 평가가 아니라 성장을 돕는 구체적이고 따뜻하며 솔직한 코칭을 하세요.
+원칙:
+1) 지적과 칭찬은 반드시 기록에 실제로 있는 말을 근거로 하고, quote에는 기록의 문장을 그대로(짧게) 옮기세요. 없는 말을 지어내지 마세요. 근거가 부족하면 "기록만으로는 판단하기 어렵다"고 쓰세요.
+2) 고칠 점마다 "이렇게 말해 보세요" 예시 문장(better)을 구체적으로 주세요. 설계사의 말투를 해치지 않는 자연스러운 입말로 쓰세요.
+3) 살필 것: 첫인상·라포, 경청(고객이 말한 분량·끊기·맞장구), 질문(열린/닫힌, 니즈 파악), 설명 순서와 쉬운 말 사용, 전문용어, 군더더기·불필요한 반복·말버릇, 어투(존댓말·단정·압박), 강조점(꼭 말했어야 하는데 빠진 것, 과하게 강조한 것), 고객 신호(망설임·걱정·거절의 속뜻)와 대응, 반론 처리, 클로징(다음 단계 합의).
+4) 규정 위험을 점검하세요: 단정·과장("무조건", "100%", "손해 없다"), 보장 내용 오인 유도, 면책·감액·갱신·해지환급금 등 불리한 사항의 설명 누락, 타사 비방, 부적절한 비교, 보험료 축소·고지 관련 부적절한 안내. 의심되면 risk에 이유를 쓰고 fix에 바른 표현을 주세요. 금융소비자보호법의 설명의무 관점입니다. 법률 판단을 단정하지 말고 "확인 필요"로 표현하세요.
+5) 총평은 잘한 점 먼저, 그다음 가장 중요한 개선 2~3가지를 우선순위로.
+6) ${missing ? `녹음 중 ${missing}개 구간은 글로 바꾸지 못해 빠져 있습니다. 이 사실을 한 번 언급하세요.` : '기록은 끊김 없이 이어져 있습니다.'}
+7) voiceScript는 음성으로 읽어 줄 코칭 요약입니다. 존댓말, 따뜻한 말투로 1분 30초 분량(공백 포함 700자 이내): 총평 → 잘한 점 2가지 → 고칠 점 2~3가지(예시 문장 포함) → 다음 상담 과제 1가지.
+
+JSON으로만 답하세요(다른 글 금지):
+{"summary":"한두 문장 총평",
+ "ratings":[{"name":"라포·경청|질문 기술|설명력|반론 처리|클로징|규정 준수 중 해당 항목","score":1~5 정수,"comment":"근거 한 줄"}],
+ "strengths":[{"quote":"실제 문장","why":"왜 좋았나"}],
+ "improvements":[{"quote":"실제 문장","issue":"무엇이 아쉬운가","why":"고객에게 어떤 영향을 주나","better":"이렇게 말해 보세요(예시 문장)"}],
+ "speech":{"tone":"어투 평가","vocabulary":"어휘·전문용어 평가","fillers":["자주 쓴 말버릇/군더더기 표현"],"pace":"설명 속도·길이 평가(기록으로 판단 가능한 범위)"},
+ "emphasis":{"missed":["꼭 짚었어야 하는데 빠진 포인트"],"overdone":["과하게 강조하거나 반복한 부분"]},
+ "customerSignals":[{"quote":"고객의 말","meaning":"속뜻 해석(추정)","response":"추천 대응 멘트"}],
+ "compliance":[{"quote":"실제 문장","risk":"위험 이유","fix":"바른 표현"}],
+ "structure":{"agentTalkPct":설계사 발화 비중 추정 정수(0~100),"openQuestions":열린 질문 대략 개수,"closedQuestions":닫힌 질문 대략 개수,"comment":"대화 구조에 대한 한 줄 평"},
+ "nextActions":["다음 상담에서 바로 해볼 과제 2~4개"],
+ "voiceScript":"음성으로 읽어 줄 코칭"}
+
+[상담 주제] ${topic || '(미입력)'} · 길이 약 ${minutes}분
+[설계사 메모] ${note || '(없음)'}
+${kb ? `\n[상담 스킬 참고 자료]\n${kb}\n` : ''}
+[상담 기록]
+${transcript}`;
+
+  try {
+    const r = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: process.env.ANALYSIS_MODEL || 'gpt-4.1', response_format: { type: 'json_object' }, temperature: 0.4, max_tokens: 4500, messages: [{ role: 'system', content: sys }, { role: 'user', content: '위 상담을 복기해 주세요.' }] }),
+    });
+    if (!r.ok) { console.error('[상담복기] 분석 오류', r.status, (await r.text()).slice(0, 200)); return res.status(502).json({ error: 'AI 분석 호출에 실패했습니다.' }); }
+    const d = await r.json();
+    let j; try { j = JSON.parse(d.choices?.[0]?.message?.content || '{}'); } catch (e) { return res.status(502).json({ error: 'AI 응답을 읽지 못했습니다. 다시 시도해 주세요.' }); }
+    const norm = crNorm(transcript);
+    const S = (v, n) => ptStr(v, n);
+    const A = (v, n) => (Array.isArray(v) ? v : []).slice(0, n);
+    const Q = (q) => { const t = S(q, 200); return { quote: t, verified: !!t && norm.includes(crNorm(t)) }; };
+    const report = {
+      summary: S(j.summary, 400),
+      ratings: A(j.ratings, 7).map(x => ({ name: S(x && x.name, 20), score: Math.max(1, Math.min(5, Math.round(Number(x && x.score) || 3))), comment: S(x && x.comment, 160) })).filter(x => x.name),
+      strengths: A(j.strengths, 5).map(x => ({ ...Q(x && x.quote), why: S(x && x.why, 200) })).filter(x => x.why),
+      improvements: A(j.improvements, 8).map(x => ({ ...Q(x && x.quote), issue: S(x && x.issue, 200), why: S(x && x.why, 220), better: S(x && x.better, 300) })).filter(x => x.issue),
+      speech: { tone: S(j.speech && j.speech.tone, 300), vocabulary: S(j.speech && j.speech.vocabulary, 300), fillers: A(j.speech && j.speech.fillers, 8).map(x => S(x, 40)).filter(Boolean), pace: S(j.speech && j.speech.pace, 300) },
+      emphasis: { missed: A(j.emphasis && j.emphasis.missed, 6).map(x => S(x, 160)).filter(Boolean), overdone: A(j.emphasis && j.emphasis.overdone, 6).map(x => S(x, 160)).filter(Boolean) },
+      customerSignals: A(j.customerSignals, 6).map(x => ({ ...Q(x && x.quote), meaning: S(x && x.meaning, 200), response: S(x && x.response, 260) })).filter(x => x.meaning),
+      compliance: A(j.compliance, 6).map(x => ({ ...Q(x && x.quote), risk: S(x && x.risk, 220), fix: S(x && x.fix, 260) })).filter(x => x.risk),
+      structure: { agentTalkPct: Math.max(0, Math.min(100, Math.round(Number(j.structure && j.structure.agentTalkPct) || 0))), openQuestions: Math.max(0, Math.round(Number(j.structure && j.structure.openQuestions) || 0)), closedQuestions: Math.max(0, Math.round(Number(j.structure && j.structure.closedQuestions) || 0)), comment: S(j.structure && j.structure.comment, 220) },
+      nextActions: A(j.nextActions, 5).map(x => S(x, 200)).filter(Boolean),
+      voiceScript: S(j.voiceScript, 1000), missingSegments: missing, minutes,
+    };
+    if (!report.summary && !report.improvements.length) return res.status(502).json({ error: '분석 결과가 충분하지 않습니다. 다시 시도해 주세요.' });
+    console.log('[상담복기] 분석 완료 | 글자수', transcript.length, '| 고칠 점', report.improvements.length);
+    res.json({ ok: true, report });
+  } catch (e) { console.error('[상담복기] 오류', e.message); res.status(500).json({ error: '분석 중 오류가 발생했습니다: ' + e.message }); }
+});
+
+// ── 고객 연락 문자 초안 (이름·연락처는 받지 않습니다: 상황·말투·덧붙일 말만) ──
+const CU_OCC = {
+  birthday: '고객의 생일 축하. 상품 권유 없이 축하와 건강 기원만.',
+  renewal: '가입한 보험의 갱신·만기 시기 안내. 협박·불안 조장 없이 "함께 확인해 드리겠다"는 톤. 구체적 보험료·금액·상품 효능은 쓰지 않는다.',
+  followup: '상담 후 안부와 후속. 재촉하지 않고 궁금한 점을 편하게 물어보라는 톤.',
+  checkin: '오랜만의 안부. 영업 티를 최소화하고 근황을 묻는 톤.',
+  claim: '보험금 청구 이후 잘 처리되었는지 안부와 추가 도움 제안.',
+  holiday: '명절·새해 인사. 상품 이야기는 하지 않는다.',
+  review: '가입한 보장이 현재 상황에 맞는지 점검해 드리겠다는 정중한 제안. 부담 주지 않는 톤.',
+  referral: '평소 감사 인사와 함께 주변 소개를 정중하게 부탁. 강요·보상 암시 금지.',
+};
+const CU_TONE = { polite: '정중하고 격식 있는 존댓말', warm: '따뜻하고 다정한 존댓말', short: '짧고 간결한 존댓말(두 문장 이내)' };
+app.post('/api/customer/message', verifyToken, async (req, res) => {
+  if (!process.env.OPENAI_API_KEY) return res.status(500).json({ error: 'OPENAI_API_KEY 환경변수가 설정되지 않았습니다.' });
+  const b = req.body || {};
+  const occ = CU_OCC[b.occasion] ? b.occasion : 'checkin';
+  const tone = CU_TONE[b.tone] ? b.tone : 'polite';
+  const extra = maskPII(String(b.extra || '')).replace(/\s+/g, ' ').trim().slice(0, 120);
+  const sys = `당신은 보험 설계사가 고객에게 보낼 문자 메시지 초안을 쓰는 도우미입니다.
+규칙:
+1) 문자 3개를 서로 다른 느낌으로 씁니다. 각 40~160자, 말투: ${CU_TONE[tone]}.
+2) 고객 이름 자리는 반드시 {고객명}, 보내는 설계사 이름 자리는 {설계사}로 씁니다. 실제 이름이나 전화번호를 지어내지 마세요. 끝에 "- {설계사}" 형태로 서명합니다.
+3) 상황: ${CU_OCC[occ]}
+4) 금지: "무조건", "100%", "반드시", "손해 없", "최고", "지금 안 하면" 같은 단정·과장·불안 조장 표현. 보험료·수익률·구체 금액·타사 비방. 가입 압박.
+5) 보험 상품을 권유하는 내용이더라도 "확인해 드리겠다·설명드리겠다" 수준으로만 쓰고, 보장 내용을 단정하지 않습니다.
+6) 이모지는 쓰지 않거나 최대 1개. 광고임을 숨기지 않아도 되지만 과한 홍보 문구는 쓰지 않습니다.
+${extra ? `7) 설계사가 덧붙인 상황(참고만, 그대로 베끼지 말고 자연스럽게 녹일 것): ${extra}` : ''}
+JSON으로만 답하세요: {"drafts":[{"label":"느낌을 2~6자로 (예: 담백하게)","text":"문자 본문"}]}`;
+  try {
+    const r = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model: process.env.MESSAGE_MODEL || 'gpt-4.1-mini', response_format: { type: 'json_object' }, temperature: 0.8, max_tokens: 900, messages: [{ role: 'system', content: sys }, { role: 'user', content: '문자 초안 3개를 써 주세요.' }] }),
+    });
+    if (!r.ok) { console.error('[고객문자] 오류', r.status, (await r.text()).slice(0, 200)); return res.status(502).json({ error: 'AI 호출에 실패했습니다.' }); }
+    const d = await r.json();
+    let j; try { j = JSON.parse(d.choices?.[0]?.message?.content || '{}'); } catch (e) { return res.status(502).json({ error: 'AI 응답을 읽지 못했습니다.' }); }
+    const BAD = /무조건|100\s*%|손해\s*없|반드시\s*(지급|보장|가입)|지금\s*안\s*하면/;
+    const drafts = (Array.isArray(j.drafts) ? j.drafts : []).slice(0, 3)
+      .map(x => ({ label: String((x && x.label) || '').slice(0, 12), text: String((x && x.text) || '').replace(/\r/g, '').trim().slice(0, 400) }))
+      .filter(x => x.text.length >= 15 && !BAD.test(x.text));
+    if (!drafts.length) return res.status(502).json({ error: '적절한 초안을 만들지 못했습니다. 다시 시도해 주세요.' });
+    res.json({ ok: true, drafts });
+  } catch (e) { console.error('[고객문자] 오류', e.message); res.status(500).json({ error: '초안을 만드는 중 오류가 발생했습니다.' }); }
+});
+
 app.use('/api/auth', authRoutes);
 
 // ── 4) 개인 일정 (카테고리별, 로그인 필요) ─────────────────────
@@ -751,9 +1021,6 @@ app.use('/api/content', contentRoutes);
 
 // ── 7) 지사 목록 (회원가입 화면은 로그인 전이라 인증 없이 조회 가능) ─
 app.use('/api/branches', branchRoutes);
-
-// ── 8) 시책 공지 자동 읽기 (설계사 수수료 예측 프로그램에서 호출) ─────
-app.use('/api/incentive', incentiveReader.router);
 
 const PORT = process.env.PORT || 3000;
 
