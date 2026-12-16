@@ -3,17 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>리더스 AI 비서 — 프로토타입</title>
+<title>LEADERS · LUMI AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700&family=Noto+Serif+KR:wght@400;500;600&display=swap" rel="stylesheet">
 
 <!-- 홈 화면에 앱처럼 설치되도록 하는 설정 (PWA) -->
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="theme-color" content="#0b1a33">
+<meta name="theme-color" content="#101D33">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="리더스 AI 비서">
+<meta name="apple-mobile-web-app-title" content="LUMI">
 <style>
   @font-face {
     font-family: 'Pretendard-fallback';
@@ -625,6 +628,35 @@
   .login-server-note { font-size: 11px; color: var(--ink-muted); margin-top: 14px; line-height: 1.5; text-align: center; }
 
   /* ---------- Schedule category UI ---------- */
+  /* 고객 연락 탭 */
+  .cu-today { font-size: 15px; font-weight: 700; color: var(--navy); margin: 2px 0 10px; }
+  .cu-card { background: #fff; border: 1px solid #e6e1d4; border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+  .cu-card .cu-name { font-size: 15px; font-weight: 700; color: var(--navy); }
+  .cu-card .cu-sub { font-size: 12px; color: var(--ink-muted); margin-top: 2px; white-space: pre-wrap; }
+  .cu-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+  .cu-chip { font-size: 11.5px; padding: 3px 9px; border-radius: 11px; background: #f3ecd8; color: #7a5d1c; font-weight: 700; }
+  .cu-chip.b { background: #fbe3e0; color: #a03a2c; }
+  .cu-chip.r { background: #e3ecfb; color: #2c4f8f; }
+  .cu-chip.s { background: #e6f2e4; color: #3a6b34; }
+  .cu-actions { display: flex; gap: 7px; margin-top: 10px; flex-wrap: wrap; }
+  .cu-actions button { border: 1px solid #d9cfb4; background: #fff; color: var(--navy); font-family: inherit; font-size: 12.5px; font-weight: 700; padding: 7px 12px; border-radius: 14px; cursor: pointer; }
+  .cu-actions button.pri { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .cu-actions button.dng { color: var(--danger); }
+  .cu-block { background: var(--paper-card); border: 1px solid #e6e1d4; border-radius: 12px; margin: 12px 0; overflow: hidden; }
+  .cu-toggle { width: 100%; text-align: left; border: none; background: transparent; font-family: inherit; font-size: 14px; font-weight: 700; color: var(--navy); padding: 13px 14px; cursor: pointer; }
+  .cu-toggle span { font-weight: 400; color: var(--ink-muted); font-size: 12px; margin-left: 6px; }
+  .cu-body { padding: 4px 14px 14px; }
+  .cu-row { display: flex; gap: 8px; margin: 10px 0; flex-wrap: wrap; }
+  .cu-search { width: 100%; margin: 6px 0 10px; border: 1px solid #ddd6c3; border-radius: 9px; padding: 9px 10px; font-size: 13.5px; font-family: inherit; background: #fffdf8; }
+  .cu-note { font-size: 11.5px; color: var(--ink-muted); line-height: 1.55; margin-top: 10px; }
+  .cu-modal { position: fixed; inset: 0; background: rgba(10,20,40,.55); z-index: 90; display: flex; align-items: flex-end; justify-content: center; }
+  .cu-sheet { background: var(--paper); width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto; border-radius: 18px 18px 0 0; padding: 16px; }
+  .cu-sheet-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; color: var(--navy); font-size: 15px; }
+  .cu-sheet-head button { border: none; background: transparent; font-size: 18px; cursor: pointer; color: var(--ink-muted); }
+  .cu-msg { font-size: 12.5px; color: var(--ink-muted); margin: 8px 0; min-height: 4px; }
+  .cu-draft { background: #fff; border: 1px solid #e6e1d4; border-radius: 12px; padding: 12px; margin-top: 10px; }
+  .cu-draft .cu-dl { font-size: 11.5px; font-weight: 700; color: #7a5d1c; margin-bottom: 5px; }
+  .cu-draft textarea { width: 100%; border: 1px solid #eee7d3; border-radius: 8px; padding: 8px; font-family: inherit; font-size: 13.5px; line-height: 1.6; min-height: 92px; resize: vertical; color: var(--ink); background: #fffdf8; }
   .sched-form { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
   .sched-form input, .sched-form select {
     width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #d8d3c4;
@@ -821,15 +853,296 @@
   .sl-hb { font-size: 12.5px; line-height: 1.55; margin-top: 3px; color: var(--ink); }
   .sl-res a, #panel-silson a { color: var(--navy); }
   .cr-hist button { border: 1px solid #d9cfb4; background: #fff; border-radius: 8px; padding: 6px 10px; font-size: 12px; cursor: pointer; font-family: inherit; }
+
+  /* =====================================================================
+     LEADERS · LUMI  —  디자인 시스템 v2 (딥 네이비 · 샴페인 골드 · 아이보리)
+     금색은 로고·주요 버튼·강조에만 사용합니다.
+  ===================================================================== */
+  :root {
+    --navy-deep: #0A1424; --navy: #101D33; --navy-soft: #1A2E50; --navy-line: #2D4470;
+    --paper: #F7F5EF; --paper-card: #FFFFFF;
+    --gold: #C5AB77; --gold-soft: #E3D3AA; --gold-deep: #9A8049;
+    --ink: #18202F; --ink-muted: #6F788C; --hair: #E7E2D6; --danger: #B5533F;
+    --frame-w: 460px;
+    --serif: "Noto Serif KR", "Nanum Myeongjo", "AppleMyungjo", Georgia, serif;
+  }
+  @media (min-width: 720px) { :root { --frame-w: 760px; } }
+  html, body { background: #E4E0D6; font-family: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", -apple-system, sans-serif; -webkit-font-smoothing: antialiased; }
+  .ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .app-frame { max-width: var(--frame-w); padding-bottom: calc(70px + env(safe-area-inset-bottom)); box-shadow: 0 0 80px rgba(10,20,36,.18); }
+  .app-frame[data-tab="chat"] { height: 100vh; height: 100dvh; min-height: 0; }
+  #panel-chat { min-height: 0; }
+
+  /* ---------- 머리글(브랜드) ---------- */
+  .stage { background: radial-gradient(120% 150% at 88% 0%, #1E3866 0%, var(--navy) 52%, var(--navy-deep) 100%); color: #fff; border: 0; padding: calc(16px + env(safe-area-inset-top)) 20px 14px; position: relative; }
+  .stage:after { content: ""; position: absolute; left: 20px; right: 20px; bottom: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(197,171,119,.75), transparent); }
+  .stage-top { align-items: center; margin: 0; }
+  .brand { font-family: inherit; color: var(--gold); font-size: 10.5px; letter-spacing: .36em; font-weight: 500; }
+  .brand b { display: block; font-size: 20px; letter-spacing: .02em; color: #fff; font-weight: 700; margin: 4px 0 2px; }
+  .brand b i { font-style: normal; color: var(--gold); }
+  .brand small { display: block; font-family: inherit; color: #9FB3D6; font-size: 10.5px; letter-spacing: .1em; margin: 0; text-transform: uppercase; }
+  .app-frame:not([data-tab="home"]):not([data-tab="chat"]) .brand small { display: none; }
+  .app-frame:not([data-tab="home"]):not([data-tab="chat"]) .brand b { font-size: 16px; margin: 3px 0 0; }
+  .app-frame[data-tab="home"] .stage:after { display: none; }
+  .app-frame[data-tab="home"] .stage { padding-bottom: 4px; }
+  .clock { display: none; }
+  .top-right { flex-direction: row; align-items: center; gap: 8px; }
+  .who-chip { border: 1px solid rgba(197,171,119,.65); background: transparent; color: var(--gold-soft); font-weight: 500; font-size: 12px; padding: 5px 12px; }
+  .who-chip.admin { background: var(--gold); color: var(--navy); border-color: var(--gold); font-weight: 700; }
+
+  /* 채팅 탭에서만 보이는 음성 아바타 (작고 은은하게) */
+  .avatar-wrap { max-height: 0; overflow: hidden; visibility: hidden; margin: 0; }
+  .app-frame[data-tab="chat"] .avatar-wrap { max-height: 220px; visibility: visible; margin-top: 4px; }
+  .avatar-orb { height: 96px; max-width: none; filter: drop-shadow(0 0 22px rgba(90,140,255,.45)); }
+  #avatarOrb2d { width: 112px; height: 112px; }
+  .avatar-photo-card { width: 92px; height: 92px; border-radius: 50%; margin-bottom: 0; border: 1.5px solid var(--gold); box-shadow: 0 0 22px rgba(90,140,255,.4); }
+  .avatar-name { display: none; }
+  .avatar-status { color: #B9C7E4; font-size: 12px; }
+  .avatar-status .dot { background: var(--gold); }
+  .wave-wrap { height: 0; margin: 0; overflow: hidden; opacity: 1; }
+  .wave-wrap.live { height: 26px; margin-top: 4px; }
+  .wave-bar { background: var(--gold); width: 2.5px; }
+  .wave-wrap.mode-listening .wave-bar { background: #E9B8A8; }
+  .wave-wrap.mode-speaking .wave-bar { background: var(--gold); }
+  .stage.compact .avatar-orb { height: 96px; }
+
+  /* ---------- 하단 메뉴 ---------- */
+  .tabbar { display: none; }
+  .bnav { position: fixed; left: 50%; transform: translateX(-50%); bottom: 0; width: 100%; max-width: var(--frame-w); z-index: 40; background: rgba(255,255,255,.97); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--hair); display: flex; padding: 8px 4px calc(8px + env(safe-area-inset-bottom)); }
+  .bnav button { flex: 1; border: 0; background: none; font-family: inherit; font-size: 10.5px; letter-spacing: .02em; color: #9A9486; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 2px 0; }
+  .bnav .ic { width: 22px; height: 22px; }
+  .bnav button.on { color: var(--navy); font-weight: 700; }
+  .bnav button.on .ic { stroke: var(--gold-deep); }
+  .subbar { display: none; align-items: center; gap: 12px; padding: 12px 16px; background: #fff; border-bottom: 1px solid var(--hair); position: sticky; top: 0; z-index: 30; }
+  .app-frame[data-sub="1"] .subbar { display: flex; }
+  .subbar button { border: 1px solid var(--hair); background: #fff; color: var(--navy); width: 34px; height: 34px; border-radius: 50%; cursor: pointer; display: grid; place-items: center; padding: 0; }
+  .subbar button .ic { width: 18px; height: 18px; }
+  .subbar span { font-family: var(--serif); font-weight: 600; font-size: 16px; color: var(--navy); }
+
+  /* ---------- 홈 ---------- */
+  #panel-home { background: var(--paper); }
+  .home-hero { background: radial-gradient(120% 150% at 88% 0%, #1E3866 0%, var(--navy) 52%, var(--navy-deep) 100%); color: #fff; padding: 12px 20px 26px; position: relative; border-radius: 0 0 28px 28px; overflow: hidden; }
+  .hero-orb { position: absolute; right: 16px; top: 8px; width: 104px; height: 104px; pointer-events: none; }
+  .hero-hi small { display: block; color: var(--gold); font-size: 12.5px; letter-spacing: .1em; }
+  .hero-hi h1 { margin: 8px 0 4px; font-size: 22px; font-weight: 700; letter-spacing: -.01em; }
+  .hero-hi p { margin: 0; font-size: 14.5px; color: #E6ECF8; }
+  .hero-hi .dt { display: block; margin-top: 8px; font-size: 12px; color: #86A8DA; }
+  .brief { margin-top: 18px; background: rgba(255,255,255,.08); border: 1px solid rgba(197,171,119,.28); border-radius: 18px; padding: 14px 16px; }
+  .brief .bh { display: flex; align-items: center; gap: 8px; color: var(--gold); font-size: 13px; font-weight: 500; }
+  .brief .bh .ic { width: 17px; height: 17px; }
+  .brief .bt { margin: 10px 0 8px; font-size: 14.5px; line-height: 1.65; color: #fff; }
+  .brief .bt b { color: var(--gold-soft); }
+  .brief .bl { border: 0; background: none; padding: 0; font-family: inherit; font-size: 13px; color: var(--gold); cursor: pointer; }
+  .hstat { display: flex; background: #fff; border-bottom: 1px solid var(--hair); }
+  .hstat div { flex: 1; text-align: center; padding: 14px 0 12px; }
+  .hstat div + div { border-left: 1px solid var(--hair); }
+  .hstat b { font-family: var(--serif); font-weight: 500; font-size: 26px; color: var(--navy); }
+  .hstat b small { font-family: inherit; font-size: 12px; color: var(--ink-muted); margin-left: 2px; font-weight: 400; }
+  .hstat span { display: block; margin-top: 2px; font-size: 11px; color: var(--ink-muted); }
+  .home-body { padding: 4px 18px 8px; }
+  .hsec { padding: 20px 0 4px; }
+  .hsec .hh { display: flex; align-items: center; margin-bottom: 10px; }
+  .hsec .hh h2 { margin: 0; font-size: 13px; letter-spacing: .14em; font-weight: 700; color: var(--navy); display: flex; align-items: center; gap: 8px; }
+  .hsec .hh h2:before { content: ""; width: 3px; height: 13px; background: var(--gold); border-radius: 2px; }
+  .hsec .hh button { margin-left: auto; border: 0; background: none; font-family: inherit; font-size: 12px; color: var(--ink-muted); cursor: pointer; }
+  .hcard { background: #fff; border: 1px solid var(--hair); border-radius: 18px; padding: 4px 16px; }
+  .opp { display: flex; align-items: center; gap: 13px; padding: 13px 0; border-bottom: 1px solid var(--hair); cursor: pointer; }
+  .opp:last-child { border: 0; }
+  .opp .av { width: 38px; height: 38px; border-radius: 50%; background: var(--navy); color: var(--gold-soft); display: grid; place-items: center; font-family: var(--serif); font-size: 15px; flex: none; }
+  .opp b { display: block; font-size: 14.5px; font-weight: 600; color: var(--ink); }
+  .opp span { font-size: 12px; color: var(--ink-muted); }
+  .opp .ic { margin-left: auto; width: 18px; height: 18px; color: var(--gold); }
+  .hempty { padding: 18px 4px; text-align: center; font-size: 13px; color: var(--ink-muted); line-height: 1.7; }
+  .hempty button { margin-top: 10px; border: 1px solid var(--gold); background: #fff; color: var(--navy); font-family: inherit; font-weight: 600; font-size: 13px; padding: 9px 18px; border-radius: 22px; cursor: pointer; }
+  .tgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .tgrid button { background: #fff; border: 1px solid var(--hair); border-radius: 16px; padding: 16px 4px 13px; font-family: inherit; cursor: pointer; text-align: center; color: var(--ink); }
+  .tgrid button .ic { display: block; margin: 0 auto 9px; width: 26px; height: 26px; color: #B89B5E; stroke-width: 1.4; }
+  .tgrid button b { display: block; font-size: 12.5px; font-weight: 700; color: var(--ink); }
+  .tgrid button:active { background: #FBF8F0; }
+  .ckrow { display: flex; align-items: center; gap: 13px; padding: 13px 0; border-bottom: 1px solid var(--hair); font-size: 14px; cursor: pointer; }
+  .ckrow:last-child { border: 0; }
+  .ckrow i { width: 21px; height: 21px; border-radius: 50%; border: 1.4px solid #B8B09A; flex: none; display: grid; place-items: center; }
+  .ckrow.on i { background: var(--navy); border-color: var(--navy); }
+  .ckrow.on i:after { content: ""; width: 5px; height: 9px; border: solid var(--gold-soft); border-width: 0 1.6px 1.6px 0; transform: rotate(45deg) translate(-1px,-1px); }
+  .ckrow.on span { color: var(--ink-muted); text-decoration: line-through; }
+  .cnt { display: flex; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--hair); font-size: 14px; }
+  .cnt:last-child { border: 0; }
+  .cnt .nm { flex: 1; }
+  .cnt .nm small { display: block; color: var(--ink-muted); font-size: 11px; }
+  .cnt button { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--hair); background: #fff; color: var(--navy); font-size: 18px; line-height: 1; cursor: pointer; font-family: inherit; }
+  .cnt button.pl { background: var(--navy); color: var(--gold-soft); border-color: var(--navy); }
+  .cnt b { width: 40px; text-align: center; font-family: var(--serif); font-size: 20px; font-weight: 500; color: var(--navy); }
+  .homeask { margin: 20px 18px 6px; border: 0; width: calc(100% - 36px); background: var(--navy); color: #AFC0DF; font-family: inherit; font-size: 13.5px; padding: 8px 8px 8px 22px; border-radius: 32px; display: flex; align-items: center; cursor: pointer; text-align: left; box-shadow: 0 8px 26px rgba(16,29,51,.25); }
+  .homeask i { margin-left: auto; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--gold); display: grid; place-items: center; color: var(--gold); }
+  .homeask i .ic { width: 20px; height: 20px; }
+  .hnote { font-size: 11px; color: var(--ink-muted); text-align: center; padding: 6px 18px 4px; line-height: 1.6; }
+  @media (min-width: 720px) {
+    .home-hero { padding: 16px 36px 30px; }
+    .home-body { padding: 4px 36px 8px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; align-items: start; }
+    .home-body .hsec.wide { grid-column: 1 / -1; }
+    .hero-orb { width: 140px; height: 140px; right: 36px; }
+    .homeask { margin-left: 36px; width: calc(100% - 72px); }
+  }
+
+  /* ---------- 더보기 / 월간 리포트 ---------- */
+  .mrow { display: flex; align-items: center; gap: 14px; padding: 16px 4px; border-bottom: 1px solid var(--hair); cursor: pointer; background: none; border-left: 0; border-right: 0; border-top: 0; width: 100%; font-family: inherit; text-align: left; color: var(--ink); }
+  .mrow .ic { color: #B89B5E; }
+  .mrow b { font-size: 14.5px; font-weight: 600; display: block; }
+  .mrow span { font-size: 12px; color: var(--ink-muted); }
+  .mrow .ch { margin-left: auto; width: 18px; height: 18px; color: #B8B09A; }
+  .rp-month { display: flex; align-items: center; justify-content: center; gap: 18px; padding: 16px 0 6px; }
+  .rp-month button { border: 1px solid var(--hair); background: #fff; width: 34px; height: 34px; border-radius: 50%; color: var(--navy); cursor: pointer; display: grid; place-items: center; padding: 0; }
+  .rp-month button:disabled { opacity: .35; cursor: default; }
+  .rp-month .ic { width: 16px; height: 16px; }
+  .rp-month h2 { margin: 0; font-family: var(--serif); font-weight: 500; font-size: 22px; color: var(--navy); min-width: 130px; text-align: center; }
+  .rp-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .rp-k { background: #fff; border: 1px solid var(--hair); border-radius: 16px; padding: 14px 16px; }
+  .rp-k span { font-size: 11.5px; color: var(--ink-muted); }
+  .rp-k b { display: block; font-family: var(--serif); font-weight: 500; font-size: 30px; color: var(--navy); margin: 2px 0; }
+  .rp-k em { font-style: normal; font-size: 11.5px; color: var(--ink-muted); }
+  .rp-k em.up { color: #2F7D5B; } .rp-k em.dn { color: #B5543C; }
+  .rp-card { background: #fff; border: 1px solid var(--hair); border-radius: 18px; padding: 16px; margin-top: 12px; }
+  .rp-card h3 { margin: 0 0 12px; font-size: 12.5px; letter-spacing: .12em; font-weight: 700; color: var(--navy); }
+  .fn { display: grid; grid-template-columns: 38px 1fr 54px; gap: 10px; align-items: center; padding: 6px 0; font-size: 12.5px; }
+  .fn .t { height: 8px; background: #EEE9DC; border-radius: 5px; overflow: hidden; }
+  .fn .t i { display: block; height: 100%; border-radius: 5px; background: var(--navy); }
+  .fn .t i.g { background: var(--gold); }
+  .fn em { font-style: normal; text-align: right; color: var(--ink-muted); font-size: 11.5px; }
+  .rp-note { font-size: 11.5px; color: var(--ink-muted); line-height: 1.65; margin-top: 12px; }
+  .rp-empty { text-align: center; padding: 26px 10px; font-size: 13px; color: var(--ink-muted); line-height: 1.7; }
+
+  /* ---------- AI 상담 (어두운 대화 화면) ---------- */
+  #panel-chat { background: linear-gradient(180deg, var(--navy-deep) 0%, #0D1A31 55%, #0A1424 100%); color: #E8EDF7; }
+  .chat-hello { text-align: center; padding: 14px 26px 4px; }
+  .chat-hello small { display: block; color: #9FB3D6; font-size: 13px; }
+  .chat-hello h2 { margin: 8px 0 0; font-weight: 600; font-size: 25px; line-height: 1.4; color: #fff; letter-spacing: -.01em; }
+  .chat-hello .sug { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 18px; }
+  .chat-hello .sug button { font-family: inherit; font-size: 12.5px; color: #D5DEF0; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); border-radius: 18px; padding: 8px 13px; cursor: pointer; }
+  #panel-chat.started .chat-hello { display: none; }
+  .db-strip { display: none; }
+  .msg.bot { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.11); color: #E8EDF7; }
+  .msg.user { background: linear-gradient(135deg, #D2BB88, #B39A63); color: var(--navy); font-weight: 500; }
+  .msg.system { background: rgba(255,255,255,.08); color: #9FB3D6; }
+  .msg.bot .src { border-top: 1px dashed rgba(255,255,255,.22); color: #9FB3D6; }
+  .msg.bot .src b { color: var(--gold-soft); }
+  .mode-row { padding: 0 14px 8px; }
+  .mode-btn { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.16); color: #C9D4EA; border-radius: 16px; font-family: inherit; }
+  .mode-btn.active { background: rgba(197,171,119,.18); border-color: var(--gold); color: var(--gold-soft); }
+  .composer { background: transparent; border: 0; padding: 4px 14px 14px; gap: 8px; }
+  .composer input[type=text] { background: rgba(255,255,255,.08); border: 1px solid rgba(120,160,255,.38); color: #fff; box-shadow: 0 6px 26px rgba(60,110,230,.22), inset 0 0 0 1px rgba(255,255,255,.03); padding: 12px 18px; border-radius: 26px; }
+  .composer input[type=text]::placeholder { color: #8FA2C6; }
+  .composer input[type=text]:focus { border-color: var(--gold); }
+  .icon-btn .ic { width: 20px; height: 20px; }
+  .attach-btn { background: rgba(255,255,255,.08); color: var(--gold-soft); }
+  .mic-btn { background: transparent; border: 1px solid var(--gold); color: var(--gold); }
+  .mic-btn.active { background: var(--danger); border-color: var(--danger); color: #fff; }
+  .mic-btn.continuous { box-shadow: 0 0 0 3px rgba(197,171,119,.35); }
+  .send-btn { background: var(--gold); color: var(--navy); }
+  .attach-preview { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.12); }
+  .attach-preview .name { color: #C9D4EA; }
+
+  /* ---------- 공통 부품 (모든 탭 통일) ---------- */
+  .pt-card, .card, .cu-card, .admin-item-card, .media-card { border-color: var(--hair); border-radius: 18px; box-shadow: none; }
+  .pt-card h3 { font-family: var(--serif); font-size: 15.5px; font-weight: 600; color: var(--navy); letter-spacing: -.01em; }
+  .pt-btn { background: var(--gold); color: var(--navy); border-radius: 26px; }
+  .pt-btn.ghost { background: #fff; border: 1px solid var(--gold); color: var(--navy); }
+  .pt-chip { border-color: var(--gold); background: #FBF8EE; }
+  .pt-field select, .pt-field input, .pt-field textarea, .sched-form input, .sched-form select, .admin-form input, .admin-form select, .admin-form textarea { border-color: var(--hair); background: #fff; }
+  .pt-field select:focus, .pt-field input:focus, .pt-field textarea:focus { outline: none; border-color: var(--gold); }
+  .cu-today { font-family: var(--serif); }
+  .cu-actions button.pri, .save-bar button, .admin-btn.approve, .admin-form button { background: var(--navy); border-color: var(--navy); }
+  .cu-chip { background: #F4EEDC; color: #7A5F26; }
+  .tag { background: #F1EEE4; }
+  .media-thumb { background: linear-gradient(135deg, var(--navy-deep), var(--navy-soft)); }
+  .section-label { letter-spacing: .04em; }
+
+  /* ---------- 로그인 ---------- */
+  #loginScreen { background: radial-gradient(110% 80% at 85% 0%, #213E70 0%, var(--navy) 48%, var(--navy-deep) 100%); overflow-y: auto; align-items: flex-start; padding: 0; }
+  .login-box { background: transparent; box-shadow: none; max-width: 400px; margin: 0 auto; padding: calc(40px + env(safe-area-inset-top)) 28px 36px; color: #fff; }
+  .lg-brand { text-align: center; }
+  .lg-brand svg { width: 88px; height: 88px; }
+  .lg-brand .l1 { margin-top: 10px; font-size: 11px; letter-spacing: .5em; color: var(--gold); padding-left: .5em; }
+  .lg-brand .l2 { margin-top: 8px; font-size: 30px; font-weight: 700; letter-spacing: .42em; padding-left: .42em; color: #fff; }
+  .lg-brand .l3 { margin-top: 8px; font-size: 10.5px; letter-spacing: .14em; color: var(--gold); }
+  .lg-brand hr { width: 30px; border: 0; border-top: 1px solid var(--gold); margin: 16px auto; }
+  .lg-brand .l4 { font-size: 15px; line-height: 1.9; color: #fff; font-weight: 500; }
+  .lg-brand .l5 { margin-top: 14px; font-size: 11.5px; color: var(--gold); }
+  .login-sub { display: none; }
+  .login-tabs { margin: 26px 0 18px; }
+  .login-tab { background: transparent; border: 1px solid rgba(255,255,255,.22); color: #B9C7E4; }
+  .login-tab.active { background: var(--gold); color: var(--navy); border-color: var(--gold); font-weight: 700; }
+  .login-tab#tabRegister:not(.active) { border: 1px solid var(--gold); color: var(--gold-soft); }
+  .login-field input, .login-field select { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.2); color: #fff; border-radius: 12px; }
+  .login-field input::placeholder { color: #8FA2C6; }
+  .login-field select option { color: #18202F; }
+  .login-field input:focus, .login-field select:focus { border-color: var(--gold); outline: none; }
+  .login-submit { background: var(--gold); color: var(--navy); font-weight: 700; letter-spacing: .08em; border-radius: 28px; padding: 14px; }
+  .login-msg { color: #F0A898; }
+  .signup-guide, .name-hint, .login-server-note { color: #AFC0DF; background: transparent; border-color: rgba(197,171,119,.35); }
+  .signup-guide { border: 1px solid rgba(197,171,119,.35); }
+  .signup-cta { background: transparent; border-color: rgba(197,171,119,.5); color: #D5DEF0; }
+  .signup-cta button { background: var(--gold); color: var(--navy); }
+  .login-guest { color: #9FB3D6; }
+
+  @media (min-width: 1040px) {
+    #panel-settings .avatar-preview { position: static; left: auto; top: auto; width: auto; }
+  }
+
+  /* 홈: 머리글과 인사 영역을 하나의 배경으로 이어 붙임 */
+  .app-frame[data-tab="home"] .stage { background: transparent; position: relative; z-index: 2; }
+  .app-frame[data-tab="home"] .home-hero { margin-top: calc(-1 * (78px + env(safe-area-inset-top))); padding-top: calc(92px + env(safe-area-inset-top)); }
+  .hero-orb { top: calc(62px + env(safe-area-inset-top)); }
+  .app-frame[data-tab="chat"] { background: var(--navy-deep); }
+  @media (min-width: 720px) { .stage { padding-left: 36px; padding-right: 36px; } .stage:after { left: 36px; right: 36px; } }
+  .save-bar { bottom: calc(62px + env(safe-area-inset-bottom)); z-index: 20; }
+
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.5 3-6 6-6s6 2.5 6 6M16 5a3 3 0 0 1 0 6M18 14c2 .7 3 2.500 3 5"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 6.500A2.500 2.500 0 0 1 6.500 4h11A2.500 2.500 0 0 1 20 6.500v7a2.500 2.500 0 0 1-2.500 2.500H11l-4.500 3.500V16A2.500 2.500 0 0 1 4 13.500z"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></symbol>
+<symbol id="i-more" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.200"/><circle cx="12" cy="12" r="1.200"/><circle cx="18" cy="12" r="1.200"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v5c0 5-3.500 8.500-8 10-4.500-1.500-8-5-8-10V6z"/><path d="M8.500 12l2.500 2.500 4.500-5"/></symbol>
+<symbol id="i-compare" viewBox="0 0 24 24"><rect x="3" y="5" width="7" height="14" rx="1.500"/><rect x="14" y="5" width="7" height="14" rx="1.500"/><path d="M10 12h4"/></symbol>
+<symbol id="i-clip" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8.500 10h7M8.500 14h7M8.500 18h4"/></symbol>
+<symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></symbol>
+<symbol id="i-present" viewBox="0 0 24 24"><rect x="3.500" y="4.500" width="17" height="11" rx="2"/><path d="M12 15.500V20M8 20h8M7.500 12l3-3 2.500 2 3.500-4"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21"/></symbol>
+<symbol id="i-msg" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.500h8M8 12.500h5"/></symbol>
+<symbol id="i-role" viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="17" cy="8" r="2.500"/><path d="M2.500 20c0-3 2.500-5 5.500-5s5.500 2 5.500 5M14.500 14.500c1-.4 2-.5 3-.2 2 .6 3 2.200 3 4.700"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 19V10M10 19V5M16 19v-7M21 19H3"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3c.6 4.800 2.200 6.400 7 7-4.800.6-6.400 2.200-7 7-.6-4.800-2.200-6.400-7-7 4.800-.6 6.400-2.200 7-7z"/><path d="M19 15.500c.2 1.600.7 2.100 2.300 2.300-1.600.2-2.100.7-2.300 2.300-.2-1.600-.7-2.100-2.300-2.300 1.600-.2 2.100-.7 2.300-2.300z"/></symbol>
+<symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.500v5l4.500-2.500z"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.500M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M5.600 18.400l1.800-1.800M16.600 7.400l1.800-1.800"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="i-clipb" viewBox="0 0 24 24"><path d="M20 11.500l-8 8a5 5 0 0 1-7-7l9-9a3.500 3.500 0 0 1 5 5l-9 9a2 2 0 0 1-3-3l8-8"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l16-8-6 16-3-7z"/></symbol>
+<symbol id="i-wave" viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10.500v3"/></symbol>
+</defs></svg>
+
 
 <!-- LOGIN / REGISTER SCREEN -->
 <div id="loginScreen">
   <div class="login-box">
-    <div class="login-title">리더스 AI 비서</div>
-    <div class="login-sub">설계사 개인 계정으로 로그인하면 내 일정·데이터가 안전하게 보관됩니다.</div>
+        <div class="lg-brand">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="lgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E3D3AA"/><stop offset="1" stop-color="#B39A63"/></linearGradient></defs>
+        <circle cx="50" cy="50" r="46" fill="none" stroke="#C5AB77" stroke-opacity=".4"/>
+        <path d="M34 26v46h34" fill="none" stroke="url(#lgG)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M43 38v25h17" fill="none" stroke="url(#lgG)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M68 22c.8 6.500 3 8.700 9.500 9.500-6.500.8-8.700 3-9.500 9.500-.8-6.500-3-8.700-9.500-9.500 6.500-.8 8.700-3 9.500-9.500z" fill="url(#lgG)"/></svg>
+      <div class="l1">LEADERS</div>
+      <div class="l2">LUMI</div>
+      <div class="l3">YOUR INTELLIGENT BUSINESS PARTNER</div>
+      <hr>
+      <div class="l4">당신의 영업에 지혜를 더하고,<br>고객의 내일에 가치를 더합니다.</div>
+      <div class="l5">(주)엠금융서비스 리더스사업부</div>
+    </div>
+    <div class="login-sub"></div>
     <div class="login-tabs">
       <div class="login-tab active" id="tabLogin">로그인</div>
       <div class="login-tab" id="tabRegister">회원가입</div>
@@ -867,7 +1180,7 @@
 
   <div class="stage">
     <div class="stage-top">
-      <div class="brand">리더스 AI 비서<small>설계 동행 프로토타입 · 음성/텍스트 지원</small></div>
+      <div class="brand">LEADERS<b>LUMI <i>AI</i></b><small>Private Business Assistant</small></div>
       <div class="top-right">
         <button type="button" class="who-chip" id="whoChip" style="display:none;"></button>
         <button type="button" class="who-chip admin" id="whoAdminBtn" style="display:none;">관리자 ▸</button>
@@ -890,25 +1203,88 @@
 
   <button type="button" id="crPill" style="display:none">● 상담 녹음 중 <span id="crPillT">00:00</span> — 눌러서 열기</button>
 <div class="tabbar">
-    <button class="tabbtn active" data-tab="chat">AI 상담</button>
+    <button class="tabbtn active" data-tab="home">홈</button>
+    <button class="tabbtn" data-tab="chat">AI 상담</button>
+    <button class="tabbtn" data-tab="customer">고객</button>
     <button class="tabbtn" data-tab="pt">상품 PT</button>
     <button class="tabbtn" data-tab="consult">상담 복기</button>
     <button class="tabbtn" data-tab="silson">실손 산정</button>
     <button class="tabbtn" data-tab="schedule">일정</button>
     <button class="tabbtn" data-tab="media">미디어</button>
     <button class="tabbtn" data-tab="settings">비서 설정</button>
+    <button class="tabbtn" data-tab="report">월간 리포트</button>
+    <button class="tabbtn" data-tab="more">더보기</button>
     <button class="tabbtn" data-tab="admin" id="adminTabBtn" style="display:none;">관리자</button>
   </div>
+  <div class="subbar"><button type="button" id="subBack" aria-label="뒤로"><svg class="ic"><use href="#i-left"/></svg></button><span id="subTitle"></span></div>
 
-  <!-- CHAT PANEL -->
-  <div class="panel active" id="panel-chat">
-    <div class="db-strip">
-      <span class="db-chip">📗 약관 DB</span>
-      <span class="db-chip">📄 보상사례 DB</span>
-      <span class="db-chip">🩺 의학정보 소스</span>
-      <span class="db-chip">🗂 일정 DB</span>
-      <span class="db-chip">🎞 미디어 DB</span>
+    <!-- HOME PANEL -->
+  <div class="panel active" id="panel-home">
+    <div class="home-hero">
+      <svg class="hero-orb" viewBox="0 0 120 120" aria-hidden="true"><defs>
+        <radialGradient id="hoG" cx="42%" cy="38%" r="62%"><stop offset="0" stop-color="#FFF6DA"/><stop offset=".45" stop-color="#E6C98A"/><stop offset="1" stop-color="#8E7137"/></radialGradient>
+        <radialGradient id="hoH" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#E6C98A" stop-opacity=".55"/><stop offset="1" stop-color="#E6C98A" stop-opacity="0"/></radialGradient></defs>
+        <circle cx="60" cy="60" r="58" fill="url(#hoH)"/>
+        <ellipse cx="60" cy="60" rx="54" ry="22" transform="rotate(-28 60 60)" fill="none" stroke="#C5AB77" stroke-opacity=".55"/>
+        <ellipse cx="60" cy="60" rx="46" ry="46" fill="none" stroke="#C5AB77" stroke-opacity=".2"/>
+        <circle cx="60" cy="60" r="22" fill="url(#hoG)"/><circle cx="104" cy="38" r="3" fill="#FFF6DA"/></svg>
+      <div class="hero-hi">
+        <small id="hmGreet">GOOD MORNING</small>
+        <h1 id="hmName">안녕하세요,</h1>
+        <p>오늘도 고객의 내일을 함께 준비합니다.</p>
+        <span class="dt" id="hmDate"></span>
+      </div>
+      <div class="brief">
+        <div class="bh"><svg class="ic"><use href="#i-spark"/></svg>루미의 오늘의 브리핑</div>
+        <div class="bt" id="hmBrief"></div>
+        <button type="button" class="bl" id="hmBriefBtn"></button>
+      </div>
     </div>
+    <div class="hstat">
+      <div><b id="hsA">0</b><span>오늘 연락</span></div>
+      <div><b id="hsB">0</b><span>등록 고객</span></div>
+      <div><b id="hsC">0</b><span>이달 계약</span></div>
+    </div>
+    <div class="home-body">
+      <div class="hsec" id="hmOppSec"><div class="hh"><h2>오늘의 영업 기회</h2><button type="button" id="hmOppAll">전체 보기</button></div><div class="hcard" id="hmOpps"></div></div>
+      <div class="hsec"><div class="hh"><h2>AI 영업 도구</h2></div>
+        <div class="tgrid">
+          <button type="button" data-hm="chat" data-fill="보장 분석을 하고 싶어요. 고객은 "><svg class="ic"><use href="#i-shield"/></svg><b>보장 분석</b></button>
+          <button type="button" data-hm="chat" data-fill="다음 두 상품을 비교해 주세요: "><svg class="ic"><use href="#i-compare"/></svg><b>상품 비교</b></button>
+          <button type="button" data-hm="chat" data-fill="내일 상담 준비를 도와주세요. 고객은 "><svg class="ic"><use href="#i-clip"/></svg><b>상담 준비</b></button>
+          <button type="button" data-hm="silson"><svg class="ic"><use href="#i-receipt"/></svg><b>실손 산정</b></button>
+          <button type="button" data-hm="pt"><svg class="ic"><use href="#i-present"/></svg><b>상품 PT</b></button>
+          <button type="button" data-hm="consult"><svg class="ic"><use href="#i-mic"/></svg><b>상담 복기</b></button>
+          <button type="button" data-hm="customer"><svg class="ic"><use href="#i-msg"/></svg><b>고객 메시지</b></button>
+          <button type="button" data-hm="chat" data-mode="roleplay"><svg class="ic"><use href="#i-role"/></svg><b>거절 대응 연습</b></button>
+          <button type="button" data-hm="report"><svg class="ic"><use href="#i-chart"/></svg><b>월간 리포트</b></button>
+        </div></div>
+      <div class="hsec"><div class="hh"><h2>오늘의 체크리스트</h2></div><div class="hcard" id="hmChecks"></div></div>
+      <div class="hsec"><div class="hh"><h2>오늘 활동 기록</h2><button type="button" id="hmRep">월간 리포트 ›</button></div><div class="hcard" id="hmCounts"></div></div>
+      <div class="hnote wide hsec" style="grid-column:1/-1">활동 기록과 체크리스트는 이 기기에만 저장되며, 월간 리포트는 본인만 볼 수 있습니다.</div>
+    </div>
+    <button type="button" class="homeask" id="hmAsk">루미에게 무엇이든 물어보세요.<i><svg class="ic"><use href="#i-wave"/></svg></i></button>
+  </div>
+
+  <!-- MORE PANEL -->
+  <div class="panel" id="panel-more">
+    <div class="home-body" style="display:block;padding-top:8px" id="moreList"></div>
+  </div>
+
+  <!-- REPORT PANEL -->
+  <div class="panel" id="panel-report">
+    <div class="home-body" style="display:block;padding-bottom:24px" id="repBody"></div>
+  </div>
+
+<!-- CHAT PANEL -->
+  <div class="panel" id="panel-chat">
+    <div class="chat-hello"><small id="chHi">안녕하세요</small><h2>무엇을 도와드릴까요?</h2>
+      <div class="sug">
+        <button type="button" data-q="고객이 보험료가 비싸다고 하는데 어떻게 설명하면 좋을까?">보험료가 비싸다고 할 때</button>
+        <button type="button" data-q="1세대 실손 고객인데 5세대로 전환하는 것이 유리할까?">실손 전환 비교</button>
+        <button type="button" data-q="암 진단비 특약에서 유사암은 어디까지 포함되나요?">유사암 범위</button>
+        <button type="button" data-q="오늘 상담한 고객에게 보낼 감사 문자를 작성해 줘">감사 문자 작성</button>
+      </div></div>
     <div class="chat-scroll" id="chatScroll"></div>
     <div class="attach-preview" id="attachPreview">
       <img id="attachPreviewImg" alt="">
@@ -916,16 +1292,16 @@
       <button class="remove" id="attachRemoveBtn">삭제</button>
     </div>
     <div class="mode-row" id="modeRow">
-      <button class="mode-btn active" type="button" data-mode="auto" title="질문에 맞춰 일반 AI·보험 전문가로 자동 전환합니다">✨ 자동</button>
-      <button class="mode-btn" type="button" data-mode="coaching" title="고객 상황·고객의 말을 알려주면 심리를 분석하고 상담 스킬을 코칭합니다">🧭 상담 코칭</button>
-      <button class="mode-btn" type="button" data-mode="roleplay" title="AI가 고객 역할을 하고, 설계사가 응대를 연습합니다">🎭 롤플레이 연습</button>
+      <button class="mode-btn active" type="button" data-mode="auto" title="질문에 맞춰 일반 AI·보험 전문가로 자동 전환합니다">자동</button>
+      <button class="mode-btn" type="button" data-mode="coaching" title="고객 상황·고객의 말을 알려주면 심리를 분석하고 상담 스킬을 코칭합니다">상담 코칭</button>
+      <button class="mode-btn" type="button" data-mode="roleplay" title="AI가 고객 역할을 하고, 설계사가 응대를 연습합니다">롤플레이 연습</button>
     </div>
     <div class="composer">
       <input type="file" id="attachInput" accept="image/*" style="display:none;">
-      <button class="icon-btn attach-btn" id="attachBtn" title="사진/서류 첨부">📎</button>
+      <button class="icon-btn attach-btn" id="attachBtn" title="사진/서류 첨부" aria-label="사진/서류 첨부"><svg class="ic"><use href="#i-clipb"/></svg></button>
       <input type="text" id="textInput" placeholder="메시지를 입력하거나 마이크를 누르세요">
-      <button class="icon-btn mic-btn" id="micBtn" title="눌러서 대화 시작 (답변 끝나면 자동으로 다시 들어요. 종료하려면 다시 누르거나 '대화 종료'라고 말하세요)">🎤</button>
-      <button class="icon-btn send-btn" id="sendBtn" title="전송">➤</button>
+      <button class="icon-btn mic-btn" id="micBtn" title="눌러서 대화 시작 (답변 끝나면 자동으로 다시 들어요. 종료하려면 다시 누르거나 '대화 종료'라고 말하세요)" aria-label="음성 대화"><svg class="ic"><use href="#i-mic"/></svg></button>
+      <button class="icon-btn send-btn" id="sendBtn" title="전송" aria-label="전송"><svg class="ic"><use href="#i-send"/></svg></button>
     </div>
   </div>
   <!-- PT PANEL -->
@@ -963,7 +1339,7 @@
   <div class="panel" id="panel-consult">
     <div class="pt-scroll" id="crScroll">
       <div class="pt-card" id="crCard">
-        <h3>🎙️ 상담 복기 — 내 상담을 AI 코치가 점검해 드립니다</h3>
+        <h3>상담 복기 — 내 상담을 AI 코치가 점검해 드립니다</h3>
         <div class="pt-note" style="margin:0 0 10px">상담 내내 녹음을 켜 두고, 끝나면 종료를 누르세요. AI가 어투·어휘·강조점·질문·고객 신호·규정 위험까지 점검해 <b>잘한 점과 고칠 점, 이렇게 말해 보라는 예시</b>를 음성과 글로 알려드립니다. 결과는 <b>설계사 본인만</b> 볼 수 있습니다.</div>
         <div class="pt-field"><label>상담 주제·상품(선택)</label><input id="crTopic" maxlength="120" placeholder="예: 40대 가장 암보험 신규 상담"></div>
         <div class="pt-field" style="margin-top:8px"><label>내가 특히 봐 달라는 점(선택)</label><input id="crNote" maxlength="200" placeholder="예: 보험료 반론 때 말이 길어지는 것 같아요"></div>
@@ -982,11 +1358,73 @@
     </div>
   </div>
 
+  <!-- CUSTOMER PANEL -->
+  <div class="panel" id="panel-customer">
+    <div class="list-wrap">
+      <div class="cu-today" id="cuTodayHead"></div>
+      <div id="cuTodayList"></div>
+
+      <div class="cu-block">
+        <button type="button" class="cu-toggle" id="cuAddToggle">＋ 고객 등록 / 전체 고객 보기 <span id="cuTotal"></span></button>
+        <div class="cu-body" id="cuAddBody" style="display:none;">
+          <div class="pt-grid">
+            <div class="pt-field"><label>이름 (필수)</label><input id="cuName" maxlength="20" placeholder="예: 김철수"></div>
+            <div class="pt-field"><label>연락처 (문자 보낼 때만 필요)</label><input id="cuPhone" inputmode="tel" maxlength="20" placeholder="010-0000-0000"></div>
+            <div class="pt-field"><label>생일 (연도는 아무거나)</label><input id="cuBirth" type="date"></div>
+            <div class="pt-field"><label>보험 갱신·만기일</label><input id="cuRenew" type="date"></div>
+            <div class="pt-field"><label>마지막 연락일</label><input id="cuLast" type="date"></div>
+            <div class="pt-field"><label>다음 연락 예정일</label><input id="cuNext" type="date"></div>
+            <div class="pt-field wide"><label>메모 (가입 보험, 관심사, 가족 등)</label><textarea id="cuMemo" rows="2" maxlength="300"></textarea></div>
+          </div>
+          <div class="cu-row"><button type="button" class="pt-btn" id="cuSave">저장</button><button type="button" class="pt-btn ghost" id="cuCancel" style="display:none;">수정 취소</button></div>
+          <input class="cu-search" id="cuSearch" placeholder="고객 이름 검색">
+          <div id="cuAllList"></div>
+        </div>
+      </div>
+
+      <div class="cu-block">
+        <button type="button" class="cu-toggle" id="cuSetToggle">설정 · 백업</button>
+        <div class="cu-body" id="cuSetBody" style="display:none;">
+          <div class="pt-field"><label>연락이 없으면 알려 주는 기간</label>
+            <select id="cuCycle"><option value="14">14일</option><option value="30" selected>30일</option><option value="60">60일</option><option value="90">90일</option></select></div>
+          <div class="cu-row">
+            <button type="button" class="pt-btn ghost" id="cuExport">고객 목록 내보내기</button>
+            <button type="button" class="pt-btn ghost" id="cuImportBtn">가져오기</button>
+            <input type="file" id="cuImport" accept="application/json,.json" style="display:none;">
+          </div>
+          <div class="cu-note">고객 정보는 <b>이 기기의 브라우저에만</b> 저장되고 서버로 보내지지 않습니다. 문자 초안을 만들 때도 이름·연락처는 AI에 보내지 않습니다. 기기를 바꾸거나 브라우저 기록을 지우면 사라지니, 가끔 "내보내기"로 파일을 보관하세요.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cu-modal" id="cuModal" style="display:none;">
+    <div class="cu-sheet">
+      <div class="cu-sheet-head"><b id="cuMTitle">문자 만들기</b><button type="button" id="cuMClose" aria-label="닫기">✕</button></div>
+      <div class="pt-grid">
+        <div class="pt-field"><label>상황</label>
+          <select id="cuOcc">
+            <option value="birthday">생일 축하</option><option value="renewal">갱신·만기 안내</option><option value="followup">상담 후 안부·후속</option>
+            <option value="checkin">오랜만의 안부</option><option value="claim">보험금 청구 후 안부</option><option value="holiday">명절·새해 인사</option>
+            <option value="review">보장 점검 제안</option><option value="referral">소개 부탁 (정중하게)</option>
+          </select></div>
+        <div class="pt-field"><label>말투</label>
+          <select id="cuTone"><option value="polite">정중하게</option><option value="warm">따뜻하게</option><option value="short">짧고 간결하게</option></select></div>
+        <div class="pt-field wide"><label>덧붙일 상황 (선택, 예: 지난주 상담 때 자녀 보험을 궁금해하셨음)</label><input id="cuExtra" maxlength="120"></div>
+      </div>
+      <button type="button" class="pt-btn" id="cuGen" style="width:100%;margin-top:10px;">문자 초안 만들기</button>
+      <div class="cu-msg" id="cuGenMsg"></div>
+      <div id="cuDrafts"></div>
+      <div class="cu-note">광고성 내용은 수신 동의를 받은 고객에게만 보내시고, 밤 9시~아침 8시에는 보내지 마세요. 초안은 보내기 전에 꼭 직접 읽고 고치세요.</div>
+      <button type="button" class="pt-btn ghost" id="cuDone" style="width:100%;margin-top:8px;">연락했어요 (기록하기)</button>
+    </div>
+  </div>
+
   <!-- SILSON CALC PANEL -->
   <div class="panel" id="panel-silson">
     <div class="pt-scroll">
       <div class="pt-card">
-        <h3>🧮 실손 보험금 산정 — 가입 세대별 예상 지급액</h3>
+        <h3>실손 보험금 산정 — 가입 세대별 예상 지급액</h3>
         <div class="pt-note" style="margin:0 0 10px">고객의 <b>최초 가입일</b>로 세대를 고른 뒤, 영수증의 <b>본인 부담 금액</b>을 입력하면 세대별 약관 규칙으로 예상 보험금을 계산합니다. 계산은 AI가 아니라 고정된 규칙으로 하며, 계산 근거를 항목별로 보여 드립니다.</div>
         <div class="pt-grid">
           <div class="pt-field"><label>최초 가입일(증권 기준)</label><input type="date" id="slDate"></div>
@@ -1304,6 +1742,14 @@ https://www.idbins.com</textarea>
 
 </div>
 
+<nav class="bnav" aria-label="주요 메뉴">
+  <button type="button" data-nav="home" class="on"><svg class="ic"><use href="#i-home"/></svg>홈</button>
+  <button type="button" data-nav="customer"><svg class="ic"><use href="#i-users"/></svg>고객관리</button>
+  <button type="button" data-nav="chat"><svg class="ic"><use href="#i-chat"/></svg>AI 상담</button>
+  <button type="button" data-nav="schedule"><svg class="ic"><use href="#i-cal"/></svg>일정</button>
+  <button type="button" data-nav="more"><svg class="ic"><use href="#i-more"/></svg>더보기</button>
+</nav>
+
 <div class="player" id="player">
   <div class="player-box">
     <div class="ph" id="playerThumb">▶ 재생 준비 중…</div>
@@ -1378,15 +1824,10 @@ const DEMO_CLAIMS_DB = [
 let TERMS_DB = DEMO_TERMS_DB;
 let CLAIMS_DB = DEMO_CLAIMS_DB;
 
-const MEDIA_DB = [
-  { title: "간병비보장보험 홈쇼핑 소개영상", tags: ["간병비", "홈쇼핑", "서라벌손해보험"], length: "12:40" },
-  { title: "암보험 특약 비교 설명영상", tags: ["암보험", "특약비교", "교육"], length: "08:15" },
-  { title: "실손보험 세대별 차이 안내", tags: ["실손", "1세대", "2세대", "교육"], length: "06:02" }
-];
+// 등록된 영상이 생기면 서버에서 불러오도록 연결할 자리입니다. (시험용 가짜 영상은 제거했습니다)
+const MEDIA_DB = [];
 
-let SCHEDULE_DB = [
-  { time: "내일 14:00", title: "김철수 고객 미팅", meta: "지점: 해운대점", category: "미팅" }
-];
+let SCHEDULE_DB = [];
 
 /* ============================================================
    아바타 프리셋 (고급 일러스트 인물, 가상 캐릭터 — 실제 인물 아님)
@@ -1820,6 +2261,427 @@ function slRenderHistory() {
 }
 
 /* ============================================================
+   고객 연락 (오늘 연락할 고객 + 문자 초안)
+   - 고객 정보는 이 기기의 localStorage에만 저장됩니다. 서버로 보내지 않습니다.
+   - 문자 초안을 만들 때 서버(AI)에는 "상황·말투·덧붙일 말"만 보냅니다. 이름·연락처는 보내지 않습니다.
+============================================================ */
+const CU = { list: [], cycle: 30, editId: null, curId: null, loaded: false };
+
+function cuKey() { return 'leaders_customers_v1_' + (AUTH_USER_NAME || 'guest'); }
+function cuLoad() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(cuKey()) || 'null');
+    CU.list = raw && Array.isArray(raw.list) ? raw.list : [];
+    CU.cycle = raw && [14, 30, 60, 90].includes(Number(raw.cycle)) ? Number(raw.cycle) : 30;
+  } catch (e) { CU.list = []; CU.cycle = 30; }
+  CU.loaded = true;
+}
+function cuSave() {
+  try { localStorage.setItem(cuKey(), JSON.stringify({ list: CU.list, cycle: CU.cycle })); }
+  catch (e) { alert('이 브라우저에서는 고객 정보를 저장할 수 없습니다. (저장 공간이 막혀 있습니다)'); }
+}
+function cuISO(d) { const z = n => String(n).padStart(2, '0'); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); }
+function cuToday() { return cuISO(new Date()); }
+function cuDayDiff(aISO, bISO) { // b - a (일)
+  const A = new Date(aISO + 'T00:00:00'), B = new Date(bISO + 'T00:00:00');
+  return Math.round((B - A) / 86400000);
+}
+// 오늘 연락할 이유들을 계산합니다. (순수 함수: 시험하기 쉽게 오늘 날짜와 주기를 받습니다)
+function cuReasons(c, today, cycle) {
+  const out = [];
+  if (c.last === today) return out; // 오늘 이미 연락했으면 오늘 목록에서 뺍니다
+  if (c.birth && /^\d{4}-\d{2}-\d{2}$/.test(c.birth)) {
+    const y = Number(today.slice(0, 4));
+    const md = c.birth.slice(5);
+    let next = y + '-' + md;
+    if (md === '02-29' && !(y % 4 === 0 && (y % 100 !== 0 || y % 400 === 0))) next = y + '-02-28';
+    let d = cuDayDiff(today, next);
+    if (d < 0) { const ny = y + 1; let n2 = ny + '-' + md; if (md === '02-29' && !(ny % 4 === 0 && (ny % 100 !== 0 || ny % 400 === 0))) n2 = ny + '-02-28'; d = cuDayDiff(today, n2); }
+    if (d >= 0 && d <= 7) out.push({ type: 'birthday', rank: 1, days: d, label: d === 0 ? '오늘 생일' : `생일 D-${d}`, occ: 'birthday' });
+  }
+  if (c.next && /^\d{4}-\d{2}-\d{2}$/.test(c.next)) {
+    const d = cuDayDiff(today, c.next);
+    if (d <= 0) out.push({ type: 'next', rank: 2, days: d, label: d === 0 ? '오늘 연락하기로 한 날' : `연락 예정일 ${-d}일 지남`, occ: 'followup' });
+  }
+  if (c.renew && /^\d{4}-\d{2}-\d{2}$/.test(c.renew)) {
+    const d = cuDayDiff(today, c.renew);
+    if (d >= -7 && d <= 30) out.push({ type: 'renew', rank: 3, days: d, label: d >= 0 ? `갱신·만기 D-${d}` : `갱신·만기 ${-d}일 지남`, occ: 'renewal' });
+  }
+  const base = c.last && /^\d{4}-\d{2}-\d{2}$/.test(c.last) ? c.last : (c.created || today);
+  const since = cuDayDiff(base, today);
+  if (since >= cycle && !(c.next && cuDayDiff(today, c.next) > 0)) {
+    out.push({ type: 'stale', rank: 4, days: since, label: c.last ? `${since}일간 연락 없음` : '아직 연락 기록 없음', occ: 'checkin' });
+  }
+  return out.sort((a, b) => a.rank - b.rank);
+}
+// 서버가 안 될 때 쓰는 기본 문구 (AI 없이도 쓸 수 있게)
+function cuFallback(occ, tone) {
+  const T = {
+    birthday: ['{고객명}님, 생일 진심으로 축하드립니다. 오늘 하루 건강하고 행복한 시간 보내세요. - {설계사}', '{고객명}님, 생일 축하드려요! 늘 건강하시고 좋은 일만 가득하길 바랍니다. - {설계사}'],
+    renewal: ['{고객명}님, 가입하신 보험의 갱신·만기 시기가 가까워 안내드립니다. 시간 되실 때 내용 함께 확인해 드리겠습니다. 편하신 시간을 알려 주세요. - {설계사}'],
+    followup: ['{고객명}님, 지난번 상담 이후 궁금하신 점은 없으셨는지 안부 여쭙니다. 편하실 때 말씀 주시면 자세히 설명드리겠습니다. - {설계사}'],
+    checkin: ['{고객명}님, 잘 지내시는지 안부 여쭙니다. 요즘 보험이나 건강 관련해서 궁금하신 점 있으면 편하게 연락 주세요. - {설계사}'],
+    claim: ['{고객명}님, 보험금 청구는 잘 마무리되셨는지 궁금해서 연락드렸습니다. 추가로 도와드릴 부분이 있으면 말씀해 주세요. - {설계사}'],
+    holiday: ['{고객명}님, 즐겁고 편안한 명절 보내시고 늘 건강하시길 바랍니다. - {설계사}'],
+    review: ['{고객명}님, 가입하신 보장이 지금 상황에 맞는지 한번 점검해 드리고 싶어 연락드립니다. 부담 없이 시간 되실 때 말씀 주세요. - {설계사}'],
+    referral: ['{고객명}님, 늘 믿고 맡겨 주셔서 감사합니다. 혹시 주변에 보험 점검이 필요한 분이 계시면 소개해 주시면 정성껏 도와드리겠습니다. - {설계사}'],
+  };
+  const arr = T[occ] || T.checkin;
+  const f = s => (tone === 'short' ? s.replace(/ 시간 되실 때| 편하실 때| 부담 없이/g, '') : s);
+  return arr.map((t, i) => ({ label: '기본 문구' + (arr.length > 1 ? ' ' + (i + 1) : ''), text: f(t) }));
+}
+
+function cuUid() { return 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function cuFmtPhone(p) { return String(p || '').replace(/[^\d+]/g, ''); }
+
+function cuRenderToday() {
+  const today = cuToday();
+  const rows = CU.list.map(c => ({ c, rs: cuReasons(c, today, CU.cycle) })).filter(x => x.rs.length);
+  rows.sort((a, b) => a.rs[0].rank - b.rs[0].rank || a.rs[0].days - b.rs[0].days);
+  const head = document.getElementById('cuTodayHead'), box = document.getElementById('cuTodayList');
+  document.getElementById('cuTotal').textContent = CU.list.length ? `(${CU.list.length}명)` : '';
+  if (!CU.list.length) {
+    head.textContent = '아직 등록된 고객이 없습니다';
+    box.innerHTML = '<div class="empty-note">아래 "고객 등록"에서 고객을 등록하면, 생일·갱신일·연락이 뜸한 고객을 매일 여기에 알려 드립니다.<br>고객은 이 기기에만 저장됩니다.</div>';
+    return;
+  }
+  head.textContent = rows.length ? `오늘 연락해 볼 고객 ${rows.length}명` : '오늘은 급히 연락할 고객이 없습니다 👍';
+  box.innerHTML = rows.map(({ c, rs }) => {
+    const chips = rs.map(r => `<span class="cu-chip ${r.type === 'birthday' ? 'b' : r.type === 'renew' ? 'r' : r.type === 'next' ? 's' : ''}">${escapeHtml(r.label)}</span>`).join('');
+    return `<div class="cu-card"><div class="cu-name">${escapeHtml(c.name)}</div>${c.memo ? `<div class="cu-sub">${escapeHtml(c.memo)}</div>` : ''}<div class="cu-chips">${chips}</div>
+      <div class="cu-actions"><button class="pri" data-cu="msg" data-id="${c.id}" data-occ="${rs[0].occ}">문자 만들기</button><button data-cu="done" data-id="${c.id}">연락함</button></div></div>`;
+  }).join('');
+}
+function cuRenderAll() {
+  const q = (document.getElementById('cuSearch').value || '').trim();
+  const arr = CU.list.filter(c => !q || c.name.includes(q)).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+  document.getElementById('cuAllList').innerHTML = arr.length ? arr.map(c => {
+    const info = [c.birth ? '생일 ' + c.birth.slice(5).replace('-', '/') : '', c.renew ? '갱신 ' + c.renew : '', c.last ? '마지막 연락 ' + c.last : ''].filter(Boolean).join(' · ');
+    return `<div class="cu-card"><div class="cu-name">${escapeHtml(c.name)}</div><div class="cu-sub">${escapeHtml(info || '날짜 정보 없음')}${c.memo ? '\n' + escapeHtml(c.memo) : ''}</div>
+      <div class="cu-actions"><button class="pri" data-cu="msg" data-id="${c.id}" data-occ="checkin">문자 만들기</button><button data-cu="edit" data-id="${c.id}">수정</button><button class="dng" data-cu="del" data-id="${c.id}">삭제</button></div></div>`;
+  }).join('') : '<div class="empty-note">검색 결과가 없습니다.</div>';
+}
+function cuRender() { if (!CU.loaded || CU.key !== cuKey()) { cuLoad(); CU.key = cuKey(); } document.getElementById('cuCycle').value = String(CU.cycle); cuRenderToday(); cuRenderAll(); }
+
+function cuClearForm() { ['cuName', 'cuPhone', 'cuBirth', 'cuRenew', 'cuLast', 'cuNext', 'cuMemo'].forEach(id => { document.getElementById(id).value = ''; }); CU.editId = null; document.getElementById('cuCancel').style.display = 'none'; document.getElementById('cuSave').textContent = '저장'; }
+function cuSaveCustomer() {
+  const name = document.getElementById('cuName').value.trim();
+  if (!name) { alert('이름을 입력해 주세요.'); return; }
+  const v = id => document.getElementById(id).value.trim();
+  const rec = { name, phone: cuFmtPhone(v('cuPhone')), birth: v('cuBirth'), renew: v('cuRenew'), last: v('cuLast'), next: v('cuNext'), memo: v('cuMemo') };
+  if (CU.editId) { const c = CU.list.find(x => x.id === CU.editId); if (c) Object.assign(c, rec); }
+  else CU.list.push({ id: cuUid(), created: cuToday(), ...rec });
+  cuSave(); cuClearForm(); cuRender();
+}
+function cuMarkDone(id, nextDays) {
+  const c = CU.list.find(x => x.id === id); if (!c) return;
+  if (c.last !== cuToday() && typeof actAdd === 'function') actAdd('contact', 1);
+  c.last = cuToday();
+  if (nextDays) { const d = new Date(); d.setDate(d.getDate() + nextDays); c.next = cuISO(d); } else if (c.next && c.next <= cuToday()) c.next = '';
+  cuSave(); cuRender();
+}
+function cuAskDone(id) {
+  const ans = prompt('연락했다고 기록합니다.\n다음 연락을 며칠 뒤로 잡을까요? (숫자만 입력, 비우면 예정 없음)\n예: 7 → 1주일 뒤', '');
+  if (ans === null) return;
+  const n = parseInt(ans, 10);
+  cuMarkDone(id, n > 0 && n < 400 ? n : 0);
+}
+
+function cuOpenMsg(id, occ) {
+  CU.curId = id;
+  const c = CU.list.find(x => x.id === id); if (!c) return;
+  document.getElementById('cuMTitle').textContent = `${c.name} 님께 문자`;
+  document.getElementById('cuOcc').value = occ || 'checkin';
+  document.getElementById('cuExtra').value = '';
+  document.getElementById('cuDrafts').innerHTML = '';
+  document.getElementById('cuGenMsg').textContent = '';
+  document.getElementById('cuModal').style.display = 'flex';
+}
+function cuFill(text, c) { return String(text || '').replace(/\{고객명\}/g, c.name).replace(/\{설계사\}/g, AUTH_USER_NAME || '담당 설계사'); }
+function cuShowDrafts(drafts, c) {
+  const box = document.getElementById('cuDrafts');
+  box.innerHTML = drafts.map((d, i) => `<div class="cu-draft"><div class="cu-dl">${escapeHtml(d.label || '초안 ' + (i + 1))}</div>
+    <textarea id="cuD${i}">${escapeHtml(cuFill(d.text, c))}</textarea>
+    <div class="cu-actions"><button class="pri" data-cud="copy" data-i="${i}">복사</button>${c.phone ? `<button data-cud="sms" data-i="${i}">문자앱 열기</button>` : ''}</div></div>`).join('');
+}
+async function cuGenerate() {
+  const c = CU.list.find(x => x.id === CU.curId); if (!c) return;
+  const occ = document.getElementById('cuOcc').value, tone = document.getElementById('cuTone').value, extra = document.getElementById('cuExtra').value.trim();
+  const btn = document.getElementById('cuGen'), msg = document.getElementById('cuGenMsg');
+  btn.disabled = true; msg.textContent = '초안을 만드는 중입니다…';
+  try {
+    if (GUEST_MODE || !API_BASE) throw new Error('guest');
+    const r = await fetch(API_BASE + '/api/customer/message', { method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders() }, body: JSON.stringify({ occasion: occ, tone, agentName: AUTH_USER_NAME || '', extra }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !Array.isArray(j.drafts) || !j.drafts.length) throw new Error(j.error || 'bad');
+    cuShowDrafts(j.drafts, c); msg.textContent = '마음에 드는 초안을 고쳐서 쓰세요.';
+  } catch (e) {
+    cuShowDrafts(cuFallback(occ, tone), c);
+    msg.textContent = 'AI 초안을 만들지 못해 기본 문구를 보여 드립니다. 직접 고쳐서 쓰세요.';
+  } finally { btn.disabled = false; }
+}
+async function cuCopy(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch (e) { try { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); const ok = document.execCommand('copy'); t.remove(); return ok; } catch (e2) { return false; } }
+}
+
+function cuInit() {
+  const $ = id => document.getElementById(id);
+  $('cuAddToggle').addEventListener('click', () => { const b = $('cuAddBody'); b.style.display = b.style.display === 'none' ? '' : 'none'; });
+  $('cuSetToggle').addEventListener('click', () => { const b = $('cuSetBody'); b.style.display = b.style.display === 'none' ? '' : 'none'; });
+  $('cuSave').addEventListener('click', cuSaveCustomer);
+  $('cuCancel').addEventListener('click', cuClearForm);
+  $('cuSearch').addEventListener('input', cuRenderAll);
+  $('cuCycle').addEventListener('change', e => { CU.cycle = Number(e.target.value) || 30; cuSave(); cuRenderToday(); });
+  $('cuMClose').addEventListener('click', () => { $('cuModal').style.display = 'none'; });
+  $('cuModal').addEventListener('click', e => { if (e.target.id === 'cuModal') $('cuModal').style.display = 'none'; });
+  $('cuGen').addEventListener('click', cuGenerate);
+  $('cuDone').addEventListener('click', () => { const id = CU.curId; $('cuModal').style.display = 'none'; if (id) cuAskDone(id); });
+  $('cuDrafts').addEventListener('click', async e => {
+    const b = e.target.closest('button[data-cud]'); if (!b) return;
+    const ta = $('cuD' + b.dataset.i); if (!ta) return;
+    if (b.dataset.cud === 'copy') { const ok = await cuCopy(ta.value); b.textContent = ok ? '복사됨 ✓' : '길게 눌러 직접 복사하세요'; setTimeout(() => { b.textContent = '복사'; }, 1800); }
+    else if (b.dataset.cud === 'sms') {
+      const c = CU.list.find(x => x.id === CU.curId); if (!c || !c.phone) return;
+      const sep = /iPhone|iPad|iPod/.test(navigator.userAgent) ? '&' : '?';
+      location.href = 'sms:' + c.phone + sep + 'body=' + encodeURIComponent(ta.value);
+    }
+  });
+  const onList = e => {
+    const b = e.target.closest('button[data-cu]'); if (!b) return;
+    const id = b.dataset.id, act = b.dataset.cu;
+    if (act === 'msg') cuOpenMsg(id, b.dataset.occ);
+    else if (act === 'done') cuAskDone(id);
+    else if (act === 'edit') {
+      const c = CU.list.find(x => x.id === id); if (!c) return;
+      CU.editId = id; $('cuAddBody').style.display = '';
+      $('cuName').value = c.name; $('cuPhone').value = c.phone || ''; $('cuBirth').value = c.birth || ''; $('cuRenew').value = c.renew || '';
+      $('cuLast').value = c.last || ''; $('cuNext').value = c.next || ''; $('cuMemo').value = c.memo || '';
+      $('cuSave').textContent = '수정 저장'; $('cuCancel').style.display = ''; $('cuName').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else if (act === 'del') {
+      const c = CU.list.find(x => x.id === id); if (!c) return;
+      if (confirm(`"${c.name}" 고객을 삭제할까요? 되돌릴 수 없습니다.`)) { CU.list = CU.list.filter(x => x.id !== id); cuSave(); cuRender(); }
+    }
+  };
+  $('cuTodayList').addEventListener('click', onList);
+  $('cuAllList').addEventListener('click', onList);
+  $('cuExport').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify({ version: 1, exported: cuToday(), cycle: CU.cycle, list: CU.list }, null, 1)], { type: 'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `고객목록_${cuToday()}.json`; document.body.appendChild(a); a.click(); a.remove();
+  });
+  $('cuImportBtn').addEventListener('click', () => $('cuImport').click());
+  $('cuImport').addEventListener('change', async e => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    try {
+      const j = JSON.parse(await f.text());
+      if (!j || !Array.isArray(j.list)) throw new Error('형식 오류');
+      const have = new Set(CU.list.map(c => c.id)); let add = 0;
+      j.list.forEach(c => { if (c && c.name && !have.has(c.id)) { CU.list.push({ id: c.id || cuUid(), created: c.created || cuToday(), name: String(c.name).slice(0, 20), phone: cuFmtPhone(c.phone), birth: c.birth || '', renew: c.renew || '', last: c.last || '', next: c.next || '', memo: String(c.memo || '').slice(0, 300) }); add++; } });
+      cuSave(); cuRender(); alert(`${add}명을 가져왔습니다. (이미 있는 고객은 건너뜁니다)`);
+    } catch (err) { alert('가져오지 못했습니다. 이 앱에서 내보낸 파일이 맞는지 확인해 주세요.'); }
+  });
+}
+cuInit();
+
+/* ============================================================
+   LUMI 홈 · 활동 기록 · 월간 리포트 · 더보기 · 화면 틀(하단 메뉴)
+   - 활동 기록과 체크리스트는 이 기기(localStorage)에만 저장합니다. 서버로 보내지 않습니다.
+============================================================ */
+const ACT_TYPES = [['contact', '연락', '고객에게 연락한 건수'], ['meet', '만남', '직접 만난 건수'], ['consult', '상담', '상담을 진행한 건수'], ['propose', '제안', '제안서·설계를 드린 건수'], ['contract', '계약', '계약이 체결된 건수']];
+const ACT_CHECKS = [['c1', '기존 고객에게 안부·점검 연락 3건'], ['c2', '신규 접점 1곳 만들기 (소개·방문·지인)'], ['c3', '상담 또는 제안 1건 진행'], ['c4', '상담 후 복기 기록하기'], ['c5', '내일 약속·일정 확인하기']];
+const ACT = { days: {}, key: null };
+function actKey() { return 'leaders_activity_v1_' + (AUTH_USER_NAME || 'guest'); }
+function actEnsure() {
+  if (ACT.key === actKey()) return;
+  try { const r = JSON.parse(localStorage.getItem(actKey()) || 'null'); ACT.days = r && r.days && typeof r.days === 'object' ? r.days : {}; }
+  catch (e) { ACT.days = {}; }
+  ACT.key = actKey();
+}
+function actSave() { try { localStorage.setItem(actKey(), JSON.stringify({ days: ACT.days })); } catch (e) { /* 저장 공간이 막힌 환경 */ } }
+function actAdd(type, n) {
+  actEnsure();
+  const iso = cuToday();
+  const d = ACT.days[iso] || (ACT.days[iso] = {});
+  d[type] = Math.max(0, (d[type] || 0) + n);
+  if (!d[type]) delete d[type];
+  actSave();
+}
+function actToggleCheck(id) {
+  actEnsure();
+  const d = ACT.days[cuToday()] || (ACT.days[cuToday()] = {});
+  d.ck = d.ck || {};
+  if (d.ck[id]) delete d.ck[id]; else d.ck[id] = 1;
+  actSave();
+}
+function actMonthSum(ym) { // 'YYYY-MM'
+  actEnsure();
+  const s = { contact: 0, meet: 0, consult: 0, propose: 0, contract: 0, checks: 0, days: 0 };
+  Object.keys(ACT.days).forEach(iso => {
+    if (iso.slice(0, 7) !== ym) return;
+    const d = ACT.days[iso]; let any = false;
+    ACT_TYPES.forEach(t => { if (d[t[0]]) { s[t[0]] += d[t[0]]; any = true; } });
+    if (d.ck) { const n = Object.keys(d.ck).length; s.checks += n; if (n) any = true; }
+    if (any) s.days++;
+  });
+  return s;
+}
+function ymShift(ym, delta) { const y = Number(ym.slice(0, 4)), m = Number(ym.slice(5, 7)) - 1 + delta; const d = new Date(y, m, 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); }
+function ymNow() { return cuToday().slice(0, 7); }
+
+function hmEnsureCU() { if (!CU.loaded || CU.key !== cuKey()) { cuLoad(); CU.key = cuKey(); } }
+function hmOpportunities() {
+  hmEnsureCU();
+  const today = cuToday();
+  const rows = CU.list.map(c => ({ c, rs: cuReasons(c, today, CU.cycle) })).filter(x => x.rs.length);
+  rows.sort((a, b) => a.rs[0].rank - b.rs[0].rank || a.rs[0].days - b.rs[0].days);
+  return rows;
+}
+function homeRender() {
+  actEnsure(); hmEnsureCU();
+  const now = new Date(), h = now.getHours();
+  document.getElementById('hmGreet').textContent = h < 12 ? 'GOOD MORNING' : h < 18 ? 'GOOD AFTERNOON' : 'GOOD EVENING';
+  const suffix = AUTH_ROLE === 'super_admin' ? '상무님' : AUTH_ROLE === 'branch_admin' ? '지사장님' : '설계사님';
+  document.getElementById('hmName').textContent = (GUEST_MODE || !AUTH_USER_NAME) ? '안녕하세요.' : `${AUTH_USER_NAME} ${suffix},`;
+  document.getElementById('hmDate').textContent = now.toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' });
+
+  const rows = hmOpportunities();
+  const dateReason = rows.filter(x => x.rs[0].rank <= 3).length;
+  const bt = document.getElementById('hmBrief'), bb = document.getElementById('hmBriefBtn');
+  if (!CU.list.length) {
+    bt.innerHTML = '고객을 등록하면 루미가 <b>매일 아침 연락하면 좋을 분</b>과 연락할 이유를 알려드립니다.';
+    bb.textContent = '고객 등록하러 가기 →'; bb.dataset.go = 'customer';
+  } else if (rows.length) {
+    bt.innerHTML = `오늘 연락하면 좋을 고객이 <b>${rows.length}명</b> 있습니다.` + (dateReason ? ` 그중 <b>${dateReason}명</b>은 생일·갱신·연락 예정 등 연락할 사유가 분명한 고객입니다.` : ' 오랫동안 연락이 뜸한 고객입니다.');
+    bb.textContent = '오늘의 영업 기회 확인하기 →'; bb.dataset.go = 'customer';
+  } else {
+    bt.innerHTML = '오늘은 급히 연락할 고객이 없습니다. 이런 날은 <b>신규 접점을 한 곳</b> 만들어 보세요.';
+    bb.textContent = '오늘의 체크리스트 보기 →'; bb.dataset.go = 'checks';
+  }
+
+  const t = ACT.days[cuToday()] || {};
+  document.getElementById('hsA').innerHTML = `${t.contact || 0}<small>건</small>`;
+  document.getElementById('hsB').innerHTML = `${CU.list.length}<small>명</small>`;
+  document.getElementById('hsC').innerHTML = `${actMonthSum(ymNow()).contract}<small>건</small>`;
+
+  const opp = document.getElementById('hmOpps');
+  if (!CU.list.length) {
+    opp.innerHTML = '<div class="hempty">아직 등록된 고객이 없습니다.<br>생일·갱신일·마지막 연락일만 넣어도 연락할 이유를 찾아 드립니다.<br><button type="button" data-go="customer">고객 등록하기</button></div>';
+  } else if (!rows.length) {
+    opp.innerHTML = '<div class="hempty">오늘 연락할 사유가 있는 고객이 없습니다.</div>';
+  } else {
+    opp.innerHTML = rows.slice(0, 3).map(({ c, rs }) => `<div class="opp" data-go="customer"><div class="av">${escapeHtml(c.name.slice(0, 1))}</div><div><b>${escapeHtml(c.name)} 고객님</b><span>${escapeHtml(rs[0].label)}</span></div><svg class="ic"><use href="#i-right"/></svg></div>`).join('');
+  }
+
+  document.getElementById('hmChecks').innerHTML = ACT_CHECKS.map(([id, label]) => `<div class="ckrow${t.ck && t.ck[id] ? ' on' : ''}" data-ck="${id}"><i></i><span>${escapeHtml(label)}</span></div>`).join('');
+  document.getElementById('hmCounts').innerHTML = ACT_TYPES.map(([k, nm, desc]) => `<div class="cnt"><div class="nm">${nm}<small>${desc}</small></div><button type="button" data-act="${k}" data-n="-1" aria-label="${nm} 줄이기">−</button><b>${t[k] || 0}</b><button type="button" class="pl" data-act="${k}" data-n="1" aria-label="${nm} 늘리기">+</button></div>`).join('');
+}
+function homeInit() {
+  const root = document.getElementById('panel-home');
+  root.addEventListener('click', e => {
+    const go = e.target.closest('[data-go]');
+    const hm = e.target.closest('[data-hm]');
+    const ck = e.target.closest('[data-ck]');
+    const ac = e.target.closest('[data-act]');
+    if (ac) { actAdd(ac.dataset.act, Number(ac.dataset.n)); homeRender(); return; }
+    if (ck) { actToggleCheck(ck.dataset.ck); homeRender(); return; }
+    if (hm) {
+      goTab(hm.dataset.hm);
+      if (hm.dataset.hm === 'chat') {
+        if (hm.dataset.mode) { const b = document.querySelector('.mode-btn[data-mode="' + hm.dataset.mode + '"]'); if (b) b.click(); }
+        if (hm.dataset.fill) { const ti = document.getElementById('textInput'); ti.value = hm.dataset.fill; ti.focus(); }
+      }
+      return;
+    }
+    if (go) {
+      if (go.dataset.go === 'checks') { document.getElementById('hmChecks').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+      goTab(go.dataset.go);
+    }
+  });
+  document.getElementById('hmOppAll').addEventListener('click', () => goTab('customer'));
+  document.getElementById('hmRep').addEventListener('click', () => goTab('report'));
+  document.getElementById('hmAsk').addEventListener('click', () => { goTab('chat'); document.getElementById('textInput').focus(); });
+  document.getElementById('hmBriefBtn').addEventListener('click', e => {
+    const g = e.currentTarget.dataset.go;
+    if (g === 'checks') document.getElementById('hmChecks').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    else goTab(g || 'customer');
+  });
+}
+
+/* ---------- 월간 리포트 ---------- */
+const REP = { ym: null };
+function repDelta(cur, prev, unit) {
+  const d = cur - prev;
+  if (!prev && !cur) return '<em>지난달 기록 없음</em>';
+  if (!prev) return `<em class="up">▲ ${d}${unit} (지난달 0${unit})</em>`;
+  if (d === 0) return '<em>지난달과 같음</em>';
+  return `<em class="${d > 0 ? 'up' : 'dn'}">${d > 0 ? '▲' : '▼'} ${Math.abs(d)}${unit} (지난달 ${prev}${unit})</em>`;
+}
+function repRender() {
+  actEnsure();
+  if (!REP.ym) REP.ym = ymNow();
+  const cur = actMonthSum(REP.ym), prev = actMonthSum(ymShift(REP.ym, -1));
+  const total = s => s.contact + s.meet + s.consult + s.propose + s.contract;
+  const has = Object.keys(ACT.days).some(k => { const d = ACT.days[k]; return ACT_TYPES.some(t => d[t[0]]) || (d.ck && Object.keys(d.ck).length); });
+  const label = `${REP.ym.slice(0, 4)}년 ${Number(REP.ym.slice(5, 7))}월`;
+  let html = `<div class="rp-month"><button type="button" id="rpPrev" aria-label="이전 달"><svg class="ic"><use href="#i-left"/></svg></button><h2>${label}</h2><button type="button" id="rpNext" aria-label="다음 달"${REP.ym >= ymNow() ? ' disabled' : ''}><svg class="ic"><use href="#i-right"/></svg></button></div>`;
+  if (!has) {
+    html += '<div class="rp-card"><div class="rp-empty">아직 기록이 없습니다.<br>홈의 <b>오늘 활동 기록</b>에서 연락·만남·제안·계약을 눌러 기록하면<br>월별로 쌓여 이곳에서 볼 수 있습니다.</div></div>';
+  } else {
+    html += '<div class="rp-grid">' + ACT_TYPES.filter(t => t[0] !== 'consult').map(([k, nm]) => `<div class="rp-k"><span>${nm}</span><b>${cur[k]}</b>${repDelta(cur[k], prev[k], '건')}</div>`).join('') + `<div class="rp-k"><span>활동한 날</span><b>${cur.days}</b>${repDelta(cur.days, prev.days, '일')}</div></div>`;
+    const mx = Math.max(1, cur.contact, cur.meet, cur.consult, cur.propose, cur.contract);
+    const pct = (a, b) => b ? Math.round(a / b * 100) + '%' : '-';
+    html += `<div class="rp-card"><h3>영업 흐름</h3>` + ACT_TYPES.map(([k, nm], i) => `<div class="fn"><span>${nm}</span><div class="t"><i class="${k === 'contract' ? 'g' : ''}" style="width:${Math.round(cur[k] / mx * 100)}%"></i></div><em>${cur[k]}건</em></div>`).join('')
+      + `<div class="rp-note">연락 → 만남 ${pct(cur.meet, cur.contact)} · 만남 → 제안 ${pct(cur.propose, cur.meet)} · 제안 → 계약 ${pct(cur.contract, cur.propose)}<br>어느 단계에서 가장 많이 줄어드는지 보면, 다음 달에 무엇을 연습해야 할지 보입니다.</div></div>`;
+    // 최근 6개월 활동량
+    const ms = []; for (let i = 5; i >= 0; i--) ms.push(ymShift(REP.ym, -i));
+    const vals = ms.map(m => { const s = actMonthSum(m); return { m, t: total(s), c: s.contract }; });
+    const vmax = Math.max(1, ...vals.map(v => v.t));
+    const W = 300, H = 120, bw = 26, gap = (W - bw * 6) / 7;
+    const bars = vals.map((v, i) => {
+      const x = gap + i * (bw + gap), bh = Math.round(v.t / vmax * 84), ch = v.t ? Math.round(v.c / vmax * 84) : 0;
+      return `<rect x="${x}" y="${100 - bh}" width="${bw}" height="${bh}" rx="5" fill="#101D33"/>` + (ch ? `<rect x="${x}" y="${100 - ch}" width="${bw}" height="${ch}" rx="5" fill="#C5AB77"/>` : '') + `<text x="${x + bw / 2}" y="${94 - bh}" font-size="10" fill="#6F788C" text-anchor="middle">${v.t || ''}</text><text x="${x + bw / 2}" y="116" font-size="10.5" fill="#6F788C" text-anchor="middle">${Number(v.m.slice(5))}월</text>`;
+    }).join('');
+    html += `<div class="rp-card"><h3>최근 6개월 활동량</h3><svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="최근 6개월 활동량 막대그래프"><line x1="0" y1="100" x2="${W}" y2="100" stroke="#E7E2D6"/>${bars}</svg><div class="rp-note"><span style="color:#101D33">■</span> 활동 합계(연락·만남·상담·제안·계약) &nbsp; <span style="color:#C5AB77">■</span> 그중 계약</div></div>`;
+    html += `<div class="rp-card"><h3>체크리스트</h3><div class="fn" style="grid-template-columns:1fr auto"><span>이번 달 완료한 체크 항목</span><em style="font-size:14px;color:var(--navy)"><b>${cur.checks}</b>개</em></div><div class="rp-note">매일 5개 항목 중 몇 개를 실천했는지의 누적입니다. (지난달 ${prev.checks}개)</div></div>`;
+  }
+  html += '<div class="rp-note" style="text-align:center">이 리포트는 설계사 본인이 입력한 기록으로 만들어지며, 이 기기에만 저장됩니다.</div>';
+  document.getElementById('repBody').innerHTML = html;
+  const p = document.getElementById('rpPrev'), n = document.getElementById('rpNext');
+  if (p) p.onclick = () => { REP.ym = ymShift(REP.ym, -1); repRender(); };
+  if (n) n.onclick = () => { if (REP.ym < ymNow()) { REP.ym = ymShift(REP.ym, 1); repRender(); } };
+}
+
+/* ---------- 더보기 ---------- */
+function moreRender() {
+  const rows = [['pt', 'i-present', '상품 PT', '고객 맞춤 상품 설명 방송과 상담 가이드'], ['consult', 'i-mic', '상담 복기', '녹음한 상담을 AI 코치가 점검'], ['silson', 'i-receipt', '실손 보험금 산정', '가입 세대별 예상 지급액'], ['report', 'i-chart', '월간 활동 리포트', '월별 연락·만남·제안·계약 통계'], ['media', 'i-film', '미디어', '교육·상품 영상 자료'], ['settings', 'i-gear', '비서 설정', '이름·아바타·음성·계정']];
+  if (!GUEST_MODE && typeof isAdminRole === 'function' && isAdminRole(AUTH_ROLE)) rows.push(['admin', 'i-lock', '관리자', '가입 승인·지식 관리']);
+  document.getElementById('moreList').innerHTML = rows.map(r => `<button type="button" class="mrow" data-go="${r[0]}"><svg class="ic"><use href="#${r[1]}"/></svg><div><b>${r[2]}</b><span>${r[3]}</span></div><svg class="ic ch"><use href="#i-right"/></svg></button>`).join('');
+}
+
+/* ---------- 화면 틀: 하단 메뉴 / 뒤로가기 ---------- */
+const SUB_TABS = { pt: ['상품 PT', 'home'], consult: ['상담 복기', 'home'], silson: ['실손 보험금 산정', 'home'], report: ['월간 활동 리포트', 'home'], media: ['미디어', 'more'], settings: ['비서 설정', 'more'], admin: ['관리자', 'more'] };
+const NAV_OF = { home: 'home', customer: 'customer', chat: 'chat', schedule: 'schedule', pt: 'chat', consult: 'chat', silson: 'chat', report: 'more', more: 'more', media: 'more', settings: 'more', admin: 'more' };
+function goTab(t) { const b = document.querySelector('.tabbtn[data-tab="' + t + '"]'); if (b) b.click(); }
+function setShell(tab) {
+  const fr = document.querySelector('.app-frame');
+  fr.dataset.tab = tab;
+  const sub = SUB_TABS[tab];
+  fr.dataset.sub = sub ? '1' : '0';
+  if (sub) { document.getElementById('subTitle').textContent = sub[0]; document.getElementById('subBack').dataset.back = sub[1]; }
+  document.querySelectorAll('.bnav button').forEach(b => b.classList.toggle('on', b.dataset.nav === NAV_OF[tab]));
+  if (tab === 'chat') { const hi = document.getElementById('chHi'); if (hi) { const sfx = AUTH_ROLE === 'super_admin' ? '상무님' : AUTH_ROLE === 'branch_admin' ? '지사장님' : '설계사님'; hi.textContent = (GUEST_MODE || !AUTH_USER_NAME) ? '안녕하세요' : `안녕하세요, ${AUTH_USER_NAME} ${sfx}`; } }
+  window.scrollTo(0, 0);
+}
+function lumiShellInit() {
+  document.querySelectorAll('.bnav button').forEach(b => b.addEventListener('click', () => goTab(b.dataset.nav)));
+  document.getElementById('subBack').addEventListener('click', e => goTab(e.currentTarget.dataset.back || 'home'));
+  document.getElementById('moreList').addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) goTab(g.dataset.go); });
+  document.querySelectorAll('#panel-chat .chat-hello [data-q]').forEach(b => b.addEventListener('click', () => { const ti = document.getElementById('textInput'); ti.value = b.dataset.q; document.getElementById('sendBtn').click(); }));
+  homeInit();
+  setShell('home');
+}
+
+/* ============================================================
    탭 전환
 ============================================================ */
 document.querySelectorAll('.tabbtn').forEach(btn => {
@@ -1828,18 +2690,23 @@ document.querySelectorAll('.tabbtn').forEach(btn => {
     document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
     btn.classList.add('active');
     document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
-    document.querySelector('.stage').classList.toggle('compact', btn.dataset.tab === 'pt');
+    setShell(btn.dataset.tab);
     if (btn.dataset.tab !== 'pt' && typeof ptPause === 'function') ptPause();
     if (btn.dataset.tab === 'pt') renderPtForm();
     if (btn.dataset.tab === 'consult') renderConsultTab();
     try { document.getElementById('crPill').style.display = (CR.on && btn.dataset.tab !== 'consult') ? '' : 'none'; } catch (e) {}
+    if (btn.dataset.tab === 'customer') cuRender();
     if (btn.dataset.tab === 'silson') renderSilson();
     if (btn.dataset.tab === 'schedule') renderSchedule();
     if (btn.dataset.tab === 'media') renderMedia();
     if (btn.dataset.tab === 'settings') renderSettings();
     if (btn.dataset.tab === 'admin') renderAdminPanel();
+    if (btn.dataset.tab === 'home') homeRender();
+    if (btn.dataset.tab === 'report') repRender();
+    if (btn.dataset.tab === 'more') moreRender();
   });
 });
+lumiShellInit();
 
 /* 시계 */
 function tickClock() {
@@ -1982,12 +2849,11 @@ function addMsg(role, html, srcLabel) {
   div.className = 'msg ' + role;
   div.innerHTML = html + (srcLabel ? `<span class="src">${srcLabel}</span>` : '');
   chatScroll.appendChild(div);
+  if (role === 'user') { const pc = document.getElementById('panel-chat'); if (pc) pc.classList.add('started'); }
   chatScroll.scrollTop = chatScroll.scrollHeight;
   return div;
 }
 
-addMsg('system', '데모 시작 — 아래 예시 질문 버튼을 눌러보거나 직접 입력/음성으로 물어보세요.');
-addMsg('bot', '안녕하세요, 상무님. 무엇을 도와드릴까요? 약관 조회, 보상사례 추정, 의학정보, 일정 등록을 도와드릴 수 있어요.');
 
 // (연속 대화 모드 관련 함수와 마이크 클릭 처리는 micBtn/recognition이 선언된
 // 아래쪽으로 옮겼습니다 — 선언 전에 참조하면 전체 스크립트가 멈추는 문제가 있었습니다)
@@ -2575,6 +3441,7 @@ function afterAuthReady() {
   if (accBlock) accBlock.style.display = GUEST_MODE ? 'none' : '';
   loadScheduleFromServer();
   loadContentFromServer();
+  try { homeRender(); } catch (e) { /* 홈 갱신 실패는 무시 */ }
 }
 
 /* ---------- 계정: 아이디/비밀번호 본인 변경 ---------- */
@@ -3643,7 +4510,7 @@ function testRemind(title) {
 ============================================================ */
 function renderMedia() {
   const grid = document.getElementById('mediaGrid');
-  grid.innerHTML = '';
+  grid.innerHTML = MEDIA_DB.length ? '' : '<div class="empty-note" style="grid-column:1/-1">아직 등록된 영상이 없습니다.<br>교육·상품 영상이 준비되면 이곳에 표시됩니다.</div>';
   MEDIA_DB.forEach(m => {
     const div = document.createElement('div');
     div.className = 'media-card';
@@ -4156,7 +5023,7 @@ function renderPtForm() {
   const f = PT.form || {};
   box.innerHTML = `
     <div class="pt-card">
-      <h3>🎬 고객 맞춤 상품 PT</h3>
+      <h3>고객 맞춤 상품 PT</h3>
       <div class="pt-note" style="margin:0 0 10px">고객 정보와 상품을 고르면, AI가 홈쇼핑 방송처럼 장면·자막·음성 해설로 상품을 설명합니다. 방송이 끝나면 그 내용으로 설계사가 이어서 상담할 수 있는 가이드가 나옵니다. 상품 내용은 등록된 약관·상품자료만 근거로 씁니다.</div>
       <div class="pt-chips"><button type="button" class="pt-chip" id="ptSample">예시 채우기 (40대 남성·여유·일반 성격·메리츠화재 암보험)</button></div>
       <div class="pt-grid">
@@ -4339,7 +5206,7 @@ document.getElementById('ptToGuide').addEventListener('click', () => { document.
 function ptRenderGuide(pt) {
   const g = pt.agentGuide || {}, li = (a) => (a || []).map(x => `<li>${escapeHtml(x)}</li>`).join('');
   document.getElementById('ptGuide').innerHTML = `<div class="pt-card pt-guide">
-    <h3>🧭 PT 이후 설계사 상담 가이드</h3>
+    <h3>PT 이후 설계사 상담 가이드</h3>
     ${pt.customerRead && pt.customerRead.summary ? `<h4>고객 유형 (추정)</h4><div class="quote">${escapeHtml(pt.customerRead.summary)}</div>${(pt.customerRead.needs || []).length ? `<ul>${li(pt.customerRead.needs)}</ul>` : ''}` : ''}
     ${g.opening ? `<h4>PT 직후 첫 마디</h4><div class="quote">${escapeHtml(g.opening)}</div>` : ''}
     ${(g.keyPoints || []).length ? `<h4>다시 짚을 핵심</h4><ul>${li(g.keyPoints)}</ul>` : ''}
