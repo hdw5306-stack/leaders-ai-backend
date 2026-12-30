@@ -1122,6 +1122,100 @@
   .kb-warn { background: #FFF6E3; border: 1px solid #ECCF93; color: #6E5116; border-radius: 12px; padding: 10px 12px; font-size: 12px; line-height: 1.6; margin: 4px 0 12px; }
   .kb-card h4 { margin-bottom: 8px; }
 
+
+  /* =====================================================================
+     고객 리허설 (가상 고객과 거절 처리 연습)
+  ===================================================================== */
+  .rh-wrap { padding: 4px 18px 28px; }
+  .rh-hero { background: radial-gradient(120% 150% at 90% 0%, #1E3866 0%, var(--navy) 55%, var(--navy-deep) 100%); color: #fff; border-radius: 20px; padding: 20px 20px 18px; position: relative; overflow: hidden; }
+  .rh-hero small { color: var(--gold); letter-spacing: .28em; font-size: 10.5px; }
+  .rh-hero h2 { margin: 8px 0 6px; font-family: var(--serif); font-weight: 500; font-size: 22px; line-height: 1.4; }
+  .rh-hero p { margin: 0; font-size: 12.5px; line-height: 1.7; color: #C9D4EA; }
+  .rh-card { background: #fff; border: 1px solid var(--hair); border-radius: 18px; padding: 16px; margin-top: 12px; }
+  .rh-card h3 { margin: 0 0 12px; font-size: 12.5px; letter-spacing: .12em; font-weight: 700; color: var(--navy); }
+  .rh-card .rp-note { margin-top: 10px; }
+  .rh-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .rh-grid .wide { grid-column: 1 / -1; }
+  .rh-grid .pt-field { margin: 0; }
+  .rh-lv { display: grid; gap: 8px; }
+  .rh-lvb { display: flex; align-items: center; gap: 12px; text-align: left; font-family: inherit; background: #fff; border: 1px solid var(--hair); border-radius: 14px; padding: 12px 14px; cursor: pointer; color: var(--ink); width: 100%; }
+  .rh-lvb .n { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: var(--navy); color: var(--gold-soft); font-family: var(--serif); font-size: 15px; flex: none; }
+  .rh-lvb b { display: block; font-size: 14px; font-weight: 600; }
+  .rh-lvb span { display: block; font-size: 11.5px; color: var(--ink-muted); line-height: 1.5; margin-top: 2px; }
+  .rh-lvb em { margin-left: auto; font-style: normal; font-size: 11.5px; color: var(--gold-deep); white-space: nowrap; }
+  .rh-lvb.sel { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(197,171,119,.35); }
+  .rh-lvb[disabled] { opacity: .5; cursor: not-allowed; }
+  .rh-lvb[disabled] .n { background: #B8B09A; color: #fff; }
+  .rh-seg { display: flex; gap: 8px; }
+  .rh-seg button { flex: 1; font-family: inherit; font-size: 13px; padding: 10px; border-radius: 12px; border: 1px solid var(--hair); background: #fff; color: var(--ink-muted); cursor: pointer; }
+  .rh-seg button.on { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .rh-seg button[disabled] { opacity: .45; cursor: not-allowed; }
+  .rh-go { width: 100%; margin-top: 14px; font-family: inherit; font-size: 15px; font-weight: 600; padding: 14px; border: 0; border-radius: 14px; background: linear-gradient(135deg, #D2BB88, #B39A63); color: var(--navy); cursor: pointer; }
+  .rh-go[disabled] { opacity: .55; cursor: wait; }
+  .rh-ghost { font-family: inherit; font-size: 13px; padding: 11px 14px; border-radius: 12px; border: 1px solid var(--navy-line); background: #fff; color: var(--navy); cursor: pointer; }
+  .rh-msg { font-size: 12.5px; color: var(--danger); margin-top: 10px; line-height: 1.6; min-height: 0; }
+  .rh-msg.ok { color: #2F7D5B; }
+  .rh-hist { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--hair); font-size: 12.5px; }
+  .rh-hist:last-child { border-bottom: 0; }
+  .rh-hist b { font-family: var(--serif); font-weight: 500; font-size: 18px; color: var(--navy); min-width: 38px; }
+  .rh-hist span { color: var(--ink-muted); }
+  .rh-hist em { margin-left: auto; font-style: normal; font-size: 11.5px; padding: 2px 8px; border-radius: 10px; background: #EEE9DC; color: var(--navy); }
+  .rh-hist em.p { background: #E3F1EA; color: #2F7D5B; }
+
+  .rh-sess { background: linear-gradient(180deg, var(--navy-deep) 0%, #0D1A31 60%, #0A1424 100%); color: #E8EDF7; border-radius: 20px; padding: 14px 14px 14px; min-height: 420px; display: flex; flex-direction: column; }
+  .rh-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .rh-badge { font-size: 11.5px; color: var(--navy); background: linear-gradient(135deg, #D2BB88, #B39A63); border-radius: 12px; padding: 3px 10px; font-weight: 600; }
+  .rh-turn { font-size: 11.5px; color: #9FB3D6; }
+  .rh-end { margin-left: auto; font-family: inherit; font-size: 12px; color: #fff; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.25); border-radius: 14px; padding: 6px 12px; cursor: pointer; }
+  .rh-gauge { margin: 12px 0 6px; }
+  .rh-gauge .l { display: flex; justify-content: space-between; font-size: 11px; color: #9FB3D6; margin-bottom: 5px; }
+  .rh-gauge .t { height: 7px; background: rgba(255,255,255,.12); border-radius: 5px; overflow: hidden; }
+  .rh-gauge .t i { display: block; height: 100%; width: 25%; background: linear-gradient(90deg, #8E7A4C, #E3D3AA); border-radius: 5px; transition: width .6s ease; }
+  .rh-prof { font-size: 11.5px; color: #9FB3D6; line-height: 1.6; padding: 8px 2px 4px; }
+  .rh-msgs { flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 10px 0 12px; }
+  .rh-b { max-width: 86%; padding: 10px 13px; border-radius: 16px; font-size: 14px; line-height: 1.65; word-break: keep-all; overflow-wrap: anywhere; }
+  .rh-b.c { align-self: flex-start; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.12); border-top-left-radius: 5px; }
+  .rh-b.a { align-self: flex-end; background: linear-gradient(135deg, #D2BB88, #B39A63); color: var(--navy); font-weight: 500; border-top-right-radius: 5px; }
+  .rh-b.sys { align-self: center; max-width: 94%; background: rgba(197,171,119,.14); border: 1px solid rgba(197,171,119,.4); color: var(--gold-soft); font-size: 12.5px; text-align: center; }
+  .rh-b .pl { display: inline-block; margin-left: 8px; font-family: inherit; font-size: 11px; color: var(--gold-soft); background: none; border: 1px solid rgba(197,171,119,.5); border-radius: 10px; padding: 1px 8px; cursor: pointer; }
+  .rh-typing { align-self: flex-start; font-size: 12.5px; color: #9FB3D6; padding: 4px 6px; }
+  .rh-in { position: sticky; bottom: calc(66px + env(safe-area-inset-bottom)); background: rgba(10,20,36,.96); border: 1px solid rgba(255,255,255,.16); border-radius: 18px; padding: 8px; display: flex; gap: 8px; align-items: flex-end; }
+  .rh-in textarea { flex: 1; min-height: 44px; max-height: 120px; resize: none; background: transparent; border: 0; outline: 0; color: #fff; font-family: inherit; font-size: 14px; line-height: 1.5; padding: 8px 6px; }
+  .rh-in textarea::placeholder { color: #7F90B0; }
+  .rh-send, .rh-mic { flex: none; border: 0; cursor: pointer; font-family: inherit; border-radius: 14px; height: 44px; }
+  .rh-send { padding: 0 16px; background: linear-gradient(135deg, #D2BB88, #B39A63); color: var(--navy); font-weight: 600; font-size: 13.5px; }
+  .rh-mic { width: 52px; background: rgba(255,255,255,.1); color: #fff; border: 1px solid rgba(255,255,255,.25); display: grid; place-items: center; }
+  .rh-mic.rec { background: #B5533F; border-color: #B5533F; animation: rhPulse 1.2s infinite; }
+  .rh-in button[disabled], .rh-in textarea[disabled] { opacity: .5; cursor: not-allowed; }
+  @keyframes rhPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(181,83,63,.5); } 50% { box-shadow: 0 0 0 8px rgba(181,83,63,0); } }
+  .rh-recbar { font-size: 12px; color: var(--gold-soft); text-align: center; padding: 6px 0 2px; min-height: 18px; }
+
+  .rh-score { display: flex; align-items: center; gap: 16px; background: radial-gradient(120% 150% at 90% 0%, #1E3866 0%, var(--navy) 55%, var(--navy-deep) 100%); color: #fff; border-radius: 20px; padding: 18px; }
+  .rh-ring { position: relative; width: 104px; height: 104px; flex: none; }
+  .rh-ring b { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--serif); font-weight: 500; font-size: 30px; }
+  .rh-score h2 { margin: 0 0 4px; font-family: var(--serif); font-weight: 500; font-size: 18px; }
+  .rh-score p { margin: 0; font-size: 12.5px; line-height: 1.65; color: #C9D4EA; }
+  .rh-rate { display: grid; grid-template-columns: 96px 1fr 34px; gap: 8px; align-items: center; padding: 6px 0; font-size: 12.5px; }
+  .rh-rate .t { height: 8px; background: #EEE9DC; border-radius: 5px; overflow: hidden; }
+  .rh-rate .t i { display: block; height: 100%; background: var(--navy); border-radius: 5px; }
+  .rh-rate em { font-style: normal; text-align: right; color: var(--ink-muted); }
+  .rh-rate-c { grid-column: 1 / -1; font-size: 11.5px; color: var(--ink-muted); margin: -2px 0 4px; line-height: 1.55; }
+  .rh-q { border-left: 3px solid var(--gold); background: #FBF9F3; border-radius: 0 10px 10px 0; padding: 8px 12px; margin: 8px 0; font-size: 12.5px; line-height: 1.65; }
+  .rh-q q { display: block; color: var(--ink-muted); quotes: "“" "”"; }
+  .rh-q .w { display: block; margin-top: 4px; }
+  .rh-q .bt { display: block; margin-top: 6px; color: var(--navy); font-weight: 600; }
+  .rh-q.bad { border-left-color: var(--danger); }
+  .rh-vm { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .rh-vm div { background: #FBF9F3; border: 1px solid var(--hair); border-radius: 12px; padding: 10px 12px; }
+  .rh-vm span { font-size: 11px; color: var(--ink-muted); display: block; }
+  .rh-vm b { font-family: var(--serif); font-weight: 500; font-size: 20px; color: var(--navy); }
+  .rh-vm small { display: block; font-size: 11px; color: var(--ink-muted); margin-top: 2px; line-height: 1.45; }
+  .rh-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  .rh-actions .rh-go { margin-top: 0; flex: 1; min-width: 140px; }
+  .rh-actions .rh-ghost { flex: 1; min-width: 120px; }
+  .rh-list { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.8; }
+  .rh-unlock { background: #E3F1EA; color: #2F7D5B; border-radius: 12px; padding: 10px 14px; font-size: 13px; margin-top: 12px; font-weight: 600; }
+  @media (min-width: 720px) { .rh-wrap { padding: 4px 36px 28px; } .rh-in { bottom: 20px; } }
 </style>
 </head>
 <body>
@@ -1239,6 +1333,7 @@
     <button class="tabbtn" data-tab="media">미디어</button>
     <button class="tabbtn" data-tab="settings">비서 설정</button>
     <button class="tabbtn" data-tab="report">월간 리포트</button>
+    <button class="tabbtn" data-tab="rehearsal">고객 리허설</button>
     <button class="tabbtn" data-tab="more">더보기</button>
     <button class="tabbtn" data-tab="admin" id="adminTabBtn" style="display:none;">관리자</button>
   </div>
@@ -1282,7 +1377,7 @@
           <button type="button" data-hm="pt"><svg class="ic"><use href="#i-present"/></svg><b>상품 PT</b></button>
           <button type="button" data-hm="consult"><svg class="ic"><use href="#i-mic"/></svg><b>상담 복기</b></button>
           <button type="button" data-hm="customer"><svg class="ic"><use href="#i-msg"/></svg><b>고객 메시지</b></button>
-          <button type="button" data-hm="chat" data-mode="roleplay"><svg class="ic"><use href="#i-role"/></svg><b>거절 대응 연습</b></button>
+          <button type="button" data-hm="rehearsal"><svg class="ic"><use href="#i-role"/></svg><b>고객 리허설</b></button>
           <button type="button" data-hm="report"><svg class="ic"><use href="#i-chart"/></svg><b>월간 리포트</b></button>
         </div></div>
       <div class="hsec"><div class="hh"><h2>오늘의 체크리스트</h2></div><div class="hcard" id="hmChecks"></div></div>
@@ -1300,6 +1395,11 @@
   <!-- REPORT PANEL -->
   <div class="panel" id="panel-report">
     <div class="home-body" style="display:block;padding-bottom:24px" id="repBody"></div>
+  </div>
+
+  <!-- 고객 리허설 -->
+  <div class="panel" id="panel-rehearsal">
+    <div class="rh-wrap" id="rhBody"></div>
   </div>
 
 <!-- CHAT PANEL -->
@@ -1743,6 +1843,18 @@ https://www.idbins.com</textarea>
 
         
         </details>
+      </div>
+
+      <div class="settings-block" id="rhAdminBlock" style="display:none;">
+        <div class="section-label">고객 리허설 관리</div>
+        <div class="admin-sub-title">설계사의 연습 내용과 점수는 상무님께도 보이지 않습니다. 여기에는 월별 연습 횟수와, 설계사가 현장에서 들었다고 제안한 거절 말(고객 정보 제외)만 보입니다. 승인한 말만 가상 고객이 참고합니다.</div>
+        <div class="admin-msg" id="rhAdMsg"></div>
+        <div class="section-label" style="margin-top:6px">승인 대기 제안</div>
+        <div id="rhAdPending"></div>
+        <div class="section-label" style="margin-top:14px">승인된 사례</div>
+        <div id="rhAdApproved"></div>
+        <div class="section-label" style="margin-top:14px">이번 달 연습 횟수 (횟수만 표시)</div>
+        <div id="rhAdUsage"></div>
       </div>
 
       <div class="settings-block" id="productDocBlock" style="display:none;">
@@ -2709,14 +2821,14 @@ function repRender() {
 
 /* ---------- 더보기 ---------- */
 function moreRender() {
-  const rows = [['pt', 'i-present', '상품 PT', '고객 맞춤 상품 설명 방송과 상담 가이드'], ['consult', 'i-mic', '상담 복기', '녹음한 상담을 AI 코치가 점검'], ['silson', 'i-receipt', '실손 보험금 산정', '가입 세대별 예상 지급액'], ['report', 'i-chart', '월간 활동 리포트', '월별 연락·만남·제안·계약 통계'], ['media', 'i-film', '미디어', '교육·상품 영상 자료'], ['settings', 'i-gear', '비서 설정', '이름·아바타·음성·계정']];
+  const rows = [['pt', 'i-present', '상품 PT', '고객 맞춤 상품 설명 방송과 상담 가이드'], ['consult', 'i-mic', '상담 복기', '녹음한 상담을 AI 코치가 점검'], ['rehearsal', 'i-role', '고객 리허설', '가상 고객과 거절 처리 연습'], ['silson', 'i-receipt', '실손 보험금 산정', '가입 세대별 예상 지급액'], ['report', 'i-chart', '월간 활동 리포트', '월별 연락·만남·제안·계약 통계'], ['media', 'i-film', '미디어', '교육·상품 영상 자료'], ['settings', 'i-gear', '비서 설정', '이름·아바타·음성·계정']];
   if (!GUEST_MODE && typeof isAdminRole === 'function' && isAdminRole(AUTH_ROLE)) rows.push(['admin', 'i-lock', '관리자', '가입 승인·지식 관리']);
   document.getElementById('moreList').innerHTML = rows.map(r => `<button type="button" class="mrow" data-go="${r[0]}"><svg class="ic"><use href="#${r[1]}"/></svg><div><b>${r[2]}</b><span>${r[3]}</span></div><svg class="ic ch"><use href="#i-right"/></svg></button>`).join('');
 }
 
 /* ---------- 화면 틀: 하단 메뉴 / 뒤로가기 ---------- */
-const SUB_TABS = { pt: ['상품 PT', 'home'], consult: ['상담 복기', 'home'], silson: ['실손 보험금 산정', 'home'], report: ['월간 활동 리포트', 'home'], media: ['미디어', 'more'], settings: ['비서 설정', 'more'], admin: ['관리자', 'more'] };
-const NAV_OF = { home: 'home', customer: 'customer', chat: 'chat', schedule: 'schedule', pt: 'chat', consult: 'chat', silson: 'chat', report: 'more', more: 'more', media: 'more', settings: 'more', admin: 'more' };
+const SUB_TABS = { pt: ['상품 PT', 'home'], consult: ['상담 복기', 'home'], silson: ['실손 보험금 산정', 'home'], report: ['월간 활동 리포트', 'home'], rehearsal: ['고객 리허설', 'home'], media: ['미디어', 'more'], settings: ['비서 설정', 'more'], admin: ['관리자', 'more'] };
+const NAV_OF = { home: 'home', customer: 'customer', chat: 'chat', schedule: 'schedule', pt: 'chat', consult: 'chat', silson: 'chat', report: 'more', rehearsal: 'chat', more: 'more', media: 'more', settings: 'more', admin: 'more' };
 function goTab(t) { const b = document.querySelector('.tabbtn[data-tab="' + t + '"]'); if (b) b.click(); }
 function setShell(tab) {
   const fr = document.querySelector('.app-frame');
@@ -2735,6 +2847,400 @@ function lumiShellInit() {
   document.querySelectorAll('#panel-chat .chat-hello [data-q]').forEach(b => b.addEventListener('click', () => { const ti = document.getElementById('textInput'); ti.value = b.dataset.q; document.getElementById('sendBtn').click(); }));
   homeInit();
   setShell('home');
+}
+
+/* ============================================================
+   고객 리허설 — 가상 고객과 거절 처리 연습
+   · 연습 대화·점수·음성 수치는 이 기기에만 저장됩니다.
+   · 서버에는 "연습 횟수(단계)"와 설계사가 제안한 거절 말(고객 정보 제외)만 남습니다.
+============================================================ */
+const RH_LEVELS = [
+  ['입문', '"생각해 볼게요", "돈이 없어요" 같은 부드러운 미루기'],
+  ['기본', '"이미 있어요", "아는 사람이 있어요", 타사 비교'],
+  ['심화', '갱신형·해지환급금·면책 같은 상품 구조 질문'],
+  ['까다로움', '말꼬리 잡기, 앞뒤 말 모순 파고들기, 압박'],
+  ['최고', '깊은 불신, 가족 반대, 감정적 거절'],
+];
+const RH_TRAITS = [['careful', '신중형 (근거·자료를 요구)'], ['price', '가격 민감형'], ['distrust', '불신형'], ['proxy', '결정권자 부재형 (가족이 결정)'], ['nitpick', '말꼬리형 (표현 하나하나 따짐)']];
+const RH_FILLER = /(^|[\s,.…])(음+|어+|아+|그니까|그러니까|뭐냐|저기|있잖아요|그게)(?=[\s,.…]|$)/g;
+const RH = { view: 'lobby', level: 1, mode: 'text', form: { gender: '남', age: '', job: '', family: '', insurance: '', goal: '', trait: 'careful', extra: '' }, profile: null, persona: null, history: [], trust: 25, trustLog: [], turnNo: 0, busy: false, ended: '', report: null, unlockedNow: 0, stream: null, mr: null, ac: null, an: null, frames: null, sampler: null, recStart: 0, audio: null, readyAt: 0, vm: null, msgLobby: '', msgOk: false, started: 0 };
+
+function rhKey() { return 'leaders_rehearsal_v1_' + (AUTH_USER_NAME || 'guest'); }
+function rhStore() {
+  try { const d = JSON.parse(localStorage.getItem(rhKey()) || 'null') || {}; return { unlocked: Math.max(1, Math.min(5, Number(d.unlocked) || 1)), best: d.best && typeof d.best === 'object' ? d.best : {}, history: Array.isArray(d.history) ? d.history : [] }; } catch (e) { return { unlocked: 1, best: {}, history: [] }; }
+}
+function rhSave(s) { try { localStorage.setItem(rhKey(), JSON.stringify(s)); } catch (e) {} }
+const rhVoiceOk = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+const rhEsc = (s) => escapeHtml(String(s == null ? '' : s));
+
+/* ---------- 음성 수치 (순수 계산 함수: 마이크 없이도 시험 가능) ---------- */
+function rhAnalyzeFrames(dbs, text, stepSec) {
+  stepSec = stepSec || 0.05;
+  const n = dbs.length; if (n < 10) return null;
+  const sorted = dbs.slice().sort((a, b) => a - b);
+  const noise = sorted[Math.floor(n * 0.1)];
+  const peak = sorted[Math.floor(n * 0.95)];
+  const thr = Math.max(-52, Math.min(noise + 9, peak - 15)); // 말이 대부분이어도 기준이 말소리 안으로 올라가지 않게 제한
+  const voiced = dbs.map(d => d > thr);
+  let first = voiced.indexOf(true), last = voiced.lastIndexOf(true);
+  if (first < 0) return { speakSec: 0, pauses: 0, longest: 0, syll: 0, pace: null, volStd: null, voicedRatio: 0 };
+  let pauses = 0, longest = 0, pauseSec = 0, run = 0;
+  for (let i = first; i <= last; i++) {
+    if (!voiced[i]) run++;
+    else { if (run >= Math.round(0.7 / stepSec)) { pauses++; pauseSec += run * stepSec; longest = Math.max(longest, run * stepSec); } run = 0; }
+  }
+  const span = (last - first + 1) * stepSec, speakSec = Math.max(0, span - pauseSec);
+  const syll = ((text || '').match(/[가-힣]/g) || []).length;
+  const vd = []; for (let i = first; i <= last; i++) if (voiced[i]) vd.push(dbs[i]);
+  const mean = vd.reduce((a, b) => a + b, 0) / (vd.length || 1);
+  const volStd = Math.sqrt(vd.reduce((a, b) => a + (b - mean) * (b - mean), 0) / (vd.length || 1));
+  return { speakSec, pauses, longest, syll, pace: speakSec >= 2 && syll >= 6 ? Math.round(syll / speakSec * 60) : null, volStd, voicedRatio: vd.length / (last - first + 1) };
+}
+function rhFillerCount(text) { return ((text || '').match(RH_FILLER) || []).length; }
+function rhAggregate(turns) {
+  if (!turns.length) return null;
+  const sumSyll = turns.reduce((a, t) => a + (t.pace ? t.syll : 0), 0), sumSec = turns.reduce((a, t) => a + (t.pace ? t.speakSec : 0), 0);
+  const delays = turns.filter(t => t.delay != null).map(t => t.delay);
+  const stds = turns.filter(t => t.volStd != null).map(t => t.volStd);
+  return {
+    turns: turns.length,
+    pace: sumSec > 0 ? Math.round(sumSyll / sumSec * 60) : null,
+    pauses: turns.reduce((a, t) => a + t.pauses, 0), longest: Math.max(0, ...turns.map(t => t.longest)),
+    delay: delays.length ? delays.reduce((a, b) => a + b, 0) / delays.length : null,
+    interrupts: turns.reduce((a, t) => a + (t.interrupt ? 1 : 0), 0),
+    fillers: turns.reduce((a, t) => a + t.fillers, 0),
+    avgSyll: Math.round(turns.reduce((a, t) => a + t.syll, 0) / turns.length),
+    volStd: stds.length ? stds.reduce((a, b) => a + b, 0) / stds.length : null,
+  };
+}
+
+/* ---------- 화면 ---------- */
+function rhRender() {
+  const el = document.getElementById('rhBody'); if (!el) return;
+  if (RH.view === 'session') rhRenderSession(); else if (RH.view === 'report') rhRenderReport(); else rhRenderLobby();
+}
+function rhField(id, label, html, wide) { return `<div class="pt-field${wide ? ' wide' : ''}"><label for="${id}">${label}</label>${html}</div>`; }
+function rhRenderLobby() {
+  const st = rhStore(), f = RH.form, el = document.getElementById('rhBody');
+  const lv = RH_LEVELS.map((l, i) => {
+    const n = i + 1, locked = n > st.unlocked, best = st.best[n];
+    return `<button type="button" class="rh-lvb${RH.level === n ? ' sel' : ''}" data-lv="${n}"${locked ? ' disabled' : ''}><span class="n">${n}</span><div><b>${l[0]}</b><span>${l[1]}</span></div><em>${locked ? '이전 단계 통과 시 열림' : (best ? '최고 ' + best + '점' : '')}</em></button>`;
+  }).join('');
+  const hist = st.history.slice(0, 5).map(h => `<div class="rh-hist"><b>${h.total}</b><div>${h.level}단계 ${rhEsc(RH_LEVELS[h.level - 1][0])}<br><span>${rhEsc(h.when)} · ${rhEsc(h.label || '')} · ${h.mode === 'voice' ? '음성' : '글'}</span></div><em class="${h.pass ? 'p' : ''}">${h.pass ? '통과' : '재도전'}</em></div>`).join('');
+  const opt = (v, cur, t) => `<option value="${v}"${cur === v ? ' selected' : ''}>${t}</option>`;
+  el.innerHTML = `
+    <div class="rh-hero"><small>CUSTOMER REHEARSAL</small><h2>만나기 전에,<br>가상 고객을 먼저 만나 보세요</h2><p>오늘 만날 고객의 정보를 입력하면 AI가 그 사람처럼 거절하고 되묻습니다. 단계가 올라갈수록 말꼬리를 잡고 상품을 따져 묻습니다. 끝나면 말하기의 좋은 점과 고칠 점을 짚어 드립니다.</p></div>
+    <div class="rh-card"><h3>① 오늘 만날 고객</h3>
+      <div class="rh-grid">
+        ${rhField('rhG', '성별', `<select id="rhG">${opt('남', f.gender, '남성')}${opt('여', f.gender, '여성')}</select>`)}
+        ${rhField('rhAge', '나이', `<input id="rhAge" maxlength="10" placeholder="예: 45세" value="${rhEsc(f.age)}">`)}
+        ${rhField('rhJob', '직업', `<input id="rhJob" maxlength="30" placeholder="예: 자영업(식당)" value="${rhEsc(f.job)}">`)}
+        ${rhField('rhFam', '결혼·가족', `<input id="rhFam" maxlength="40" placeholder="예: 기혼, 자녀 2명" value="${rhEsc(f.family)}">`)}
+        ${rhField('rhIns', '현재 보험 상태', `<textarea id="rhIns" maxlength="200" placeholder="예: 실손만 있고, 10년 전 가입한 종신보험 1건. 보험료 월 28만원">${rhEsc(f.insurance)}</textarea>`, true)}
+        ${rhField('rhGoal', '이번 만남의 목적', `<input id="rhGoal" maxlength="80" placeholder="예: 보장 점검 후 암·뇌·심장 보장 제안" value="${rhEsc(f.goal)}">`, true)}
+        ${rhField('rhTrait', '고객 성향', `<select id="rhTrait">${RH_TRAITS.map(t => opt(t[0], f.trait, t[1])).join('')}</select>`, true)}
+        ${rhField('rhExtra', '기타 참고 (선택)', `<input id="rhExtra" maxlength="80" placeholder="예: 지인 소개, 최근 병원 방문" value="${rhEsc(f.extra)}">`, true)}
+      </div>
+      <div class="rp-note">실제 고객의 이름·연락처·주소는 입력하지 마세요. (입력해도 AI에 보내기 전에 가려집니다.) 입력한 내용은 이 연습에서만 쓰이고 저장되지 않습니다.</div></div>
+    <div class="rh-card"><h3>② 난이도</h3><div class="rh-lv">${lv}</div><div class="rp-note">각 단계에서 ${'70'}점 이상이면 다음 단계가 열립니다.</div></div>
+    <div class="rh-card"><h3>③ 연습 방식</h3>
+      <div class="rh-seg"><button type="button" data-md="text" class="${RH.mode === 'text' ? 'on' : ''}">글로 연습</button><button type="button" data-md="voice" class="${RH.mode === 'voice' ? 'on' : ''}"${rhVoiceOk() ? '' : ' disabled'}>음성으로 연습</button></div>
+      <div class="rp-note">${rhVoiceOk() ? '음성으로 연습하면 말 속도·머뭇거림·답하기까지 걸린 시간 같은 수치도 함께 볼 수 있습니다. 목소리는 글로 바꾸기 위해 AI 서버로 보내지만 저장되지 않습니다.' : '이 기기에서는 마이크를 쓸 수 없어 글로만 연습할 수 있습니다.'}</div></div>
+    <button type="button" class="rh-go" id="rhStart"${GUEST_MODE ? ' disabled' : ''}>${GUEST_MODE ? '로그인 후 이용할 수 있습니다' : '가상 고객 만나러 가기'}</button>
+    <div class="rh-msg${RH.msgOk ? ' ok' : ''}" id="rhLobbyMsg">${rhEsc(RH.msgLobby)}</div>
+    ${hist ? `<div class="rh-card"><h3>최근 연습</h3>${hist}<div class="rp-note">연습 기록은 이 기기에만 저장되며, 설계사 본인만 볼 수 있습니다.</div></div>` : ''}
+    <div class="rh-card"><h3>현장에서 들은 거절 말 알려주기</h3>
+      <div class="pt-field"><textarea id="rhSug" maxlength="200" placeholder="예: 친구가 설계사인데, 그 친구한테 먼저 물어보고 결정할게요"></textarea></div>
+      <button type="button" class="rh-ghost" id="rhSugBtn" style="margin-top:10px"${GUEST_MODE ? ' disabled' : ''}>상무님께 제안하기</button>
+      <div class="rh-msg" id="rhSugMsg"></div>
+      <div class="rp-note">현장에서 실제로 들은 까다로운 거절 말을 적어 주세요. 고객 이름·연락처는 쓰지 마세요. 상무님이 승인한 말만 가상 고객이 참고해 연습 문제가 풍부해집니다.</div></div>`;
+  el.querySelectorAll('[data-lv]').forEach(b => b.addEventListener('click', () => { rhReadForm(); RH.level = Number(b.dataset.lv); rhRenderLobby(); }));
+  el.querySelectorAll('[data-md]').forEach(b => b.addEventListener('click', () => { rhReadForm(); RH.mode = b.dataset.md; rhRenderLobby(); }));
+  document.getElementById('rhStart').addEventListener('click', rhStart);
+  document.getElementById('rhSugBtn').addEventListener('click', rhSuggest);
+}
+function rhReadForm() {
+  const v = (id) => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
+  if (!document.getElementById('rhG')) return;
+  RH.form = { gender: v('rhG') || '남', age: v('rhAge'), job: v('rhJob'), family: v('rhFam'), insurance: v('rhIns'), goal: v('rhGoal'), trait: v('rhTrait') || 'careful', extra: v('rhExtra') };
+}
+async function rhApi(path, body) {
+  const res = await fetch(`${API_BASE}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders() }, body: JSON.stringify(body) });
+  let d = {}; try { d = await res.json(); } catch (e) {}
+  if (!res.ok) { const err = new Error(d.error || '요청을 처리하지 못했습니다.'); err.status = res.status; throw err; }
+  return d;
+}
+async function rhStart() {
+  rhReadForm();
+  const msg = document.getElementById('rhLobbyMsg'), btn = document.getElementById('rhStart');
+  if (!RH.form.age && !RH.form.job) { RH.msgLobby = '고객의 나이나 직업을 입력해 주세요.'; RH.msgOk = false; msg.textContent = RH.msgLobby; return; }
+  btn.disabled = true; btn.textContent = '가상 고객을 준비하는 중…'; msg.textContent = ''; RH.msgLobby = '';
+  try {
+    const d = await rhApi('/api/rehearsal/start', { level: RH.level, profile: RH.form });
+    RH.profile = Object.assign({}, RH.form); RH.persona = d.persona; RH.history = [{ role: 'customer', text: d.persona.opening }];
+    RH.trust = 25; RH.trustLog = [25]; RH.turnNo = 0; RH.ended = ''; RH.endNote = ''; RH.report = null; RH.busy = false; RH.vm = []; RH.view = 'session'; RH.started = Date.now(); RH.maxTurns = d.maxTurns || 12;
+    rhRender();
+    rhSpeakCustomer(d.persona.opening);
+  } catch (e) { btn.disabled = false; btn.textContent = '가상 고객 만나러 가기'; RH.msgLobby = e.message; RH.msgOk = false; msg.textContent = e.message; }
+}
+async function rhSuggest() {
+  const ta = document.getElementById('rhSug'), m = document.getElementById('rhSugMsg'), b = document.getElementById('rhSugBtn');
+  const text = ta.value.trim();
+  if (text.length < 8) { m.className = 'rh-msg'; m.textContent = '거절 말을 8자 이상 적어 주세요.'; return; }
+  b.disabled = true;
+  try { await rhApi('/api/rehearsal/suggest', { text }); ta.value = ''; m.className = 'rh-msg ok'; m.textContent = '제안했습니다. 상무님이 승인하면 연습에 반영됩니다.'; }
+  catch (e) { m.className = 'rh-msg'; m.textContent = e.message; }
+  b.disabled = false;
+}
+
+function rhRenderSession() {
+  const el = document.getElementById('rhBody'), p = RH.profile, voice = RH.mode === 'voice';
+  const done = !!RH.ended;
+  el.innerHTML = `<div class="rh-sess">
+    <div class="rh-top"><span class="rh-badge">${RH.level}단계 ${rhEsc(RH_LEVELS[RH.level - 1][0])}</span><span class="rh-turn" id="rhTurn"></span><button type="button" class="rh-end" id="rhEnd">끝내고 평가받기</button></div>
+    <div class="rh-prof">${rhEsc([p.gender === '여' ? '여성' : '남성', p.age, p.job, p.family].filter(Boolean).join(' · '))}</div>
+    <div class="rh-gauge"><div class="l"><span>고객의 마음 열림</span><span>AI 추정 · 연습용 지표</span></div><div class="t"><i id="rhGauge"></i></div></div>
+    <div class="rh-msgs" id="rhMsgs"></div>
+    <div class="rh-recbar" id="rhRecBar"></div>
+    <div class="rh-in" id="rhIn">
+      ${voice ? `<button type="button" class="rh-mic" id="rhMic" aria-label="말하기 시작/끝"><svg class="ic"><use href="#i-mic"/></svg></button>` : ''}
+      <textarea id="rhText" rows="1" placeholder="${voice ? '마이크로 말하거나, 여기에 직접 입력해도 됩니다' : '고객에게 할 말을 입력하세요'}"></textarea>
+      <button type="button" class="rh-send" id="rhSend">보내기</button>
+    </div></div>`;
+  rhDrawMsgs(); rhDrawMeta();
+  document.getElementById('rhEnd').addEventListener('click', rhFinish);
+  document.getElementById('rhSend').addEventListener('click', () => rhSend());
+  const ta = document.getElementById('rhText');
+  ta.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); rhSend(); } });
+  const mic = document.getElementById('rhMic'); if (mic) mic.addEventListener('click', rhMicToggle);
+  if (done) rhLockInput(true);
+}
+function rhDrawMeta() {
+  const t = document.getElementById('rhTurn'), g = document.getElementById('rhGauge');
+  if (t) t.textContent = `주고받기 ${RH.turnNo}/${RH.maxTurns || 12}`;
+  if (g) g.style.width = RH.trust + '%';
+}
+function rhDrawMsgs(typing) {
+  const box = document.getElementById('rhMsgs'); if (!box) return;
+  const voice = RH.mode === 'voice';
+  let h = RH.history.map((m, i) => m.role === 'agent' ? `<div class="rh-b a">${rhEsc(m.text)}</div>` : `<div class="rh-b c">${rhEsc(m.text)}${voice ? `<button type="button" class="pl" data-pl="${i}">▶ 듣기</button>` : ''}</div>`).join('');
+  if (RH.endNote) h += `<div class="rh-b sys">${rhEsc(RH.endNote)}</div>`;
+  if (typing) h += '<div class="rh-typing">고객이 생각 중…</div>';
+  box.innerHTML = h;
+  box.querySelectorAll('[data-pl]').forEach(b => b.addEventListener('click', () => rhSpeakCustomer(RH.history[Number(b.dataset.pl)].text, true)));
+  const last = box.lastElementChild; if (last && last.scrollIntoView) last.scrollIntoView({ block: 'nearest' });
+}
+function rhLockInput(lock) {
+  ['rhText', 'rhSend', 'rhMic'].forEach(id => { const e = document.getElementById(id); if (e) e.disabled = lock; });
+  const e = document.getElementById('rhEnd'); if (e && RH.ended) { e.textContent = '평가받기'; }
+}
+function rhNote(t) { const b = document.getElementById('rhRecBar'); if (b) b.textContent = t || ''; }
+
+async function rhSend(textArg, meta) {
+  if (RH.busy || RH.ended) return;
+  const ta = document.getElementById('rhText');
+  const text = (textArg != null ? textArg : (ta ? ta.value : '')).trim();
+  if (!text) return;
+  if (text.length > 600) { rhNote('한 번에 600자까지 말할 수 있습니다.'); return; }
+  RH.busy = true; rhLockInput(true);
+  if (ta) ta.value = '';
+  RH.history.push({ role: 'agent', text }); RH.turnNo++;
+  if (RH.mode === 'voice') RH.vm.push(Object.assign({ text, fillers: rhFillerCount(text), syll: ((text.match(/[가-힣]/g) || []).length), speakSec: 0, pauses: 0, longest: 0, pace: null, volStd: null, delay: null, interrupt: false }, meta || {}));
+  rhDrawMeta(); rhDrawMsgs(true); rhNote('');
+  try {
+    const d = await rhApi('/api/rehearsal/turn', { level: RH.level, profile: RH.profile, persona: RH.persona, history: RH.history.slice(), trust: RH.trust, turnNo: RH.turnNo });
+    RH.history.push({ role: 'customer', text: d.reply }); RH.trust = d.trust; RH.trustLog.push(d.trust);
+    if (d.end) { RH.ended = d.end; RH.endNote = d.end === 'positive' ? '고객이 다음 약속에 응했습니다. 평가를 받아 보세요.' : d.end === 'negative' ? '고객이 대화를 마무리하려 합니다. 평가를 받아 보세요.' : `${RH.maxTurns || 12}번 주고받았습니다. 평가를 받아 보세요.`; }
+    RH.busy = false; rhDrawMeta(); rhDrawMsgs(false);
+    rhLockInput(!!RH.ended);
+    if (!RH.ended) { const t2 = document.getElementById('rhText'); if (t2 && RH.mode === 'text') t2.focus(); }
+    rhSpeakCustomer(d.reply);
+    if (RH.ended) { const e = document.getElementById('rhEnd'); if (e) e.textContent = '평가받기'; }
+  } catch (e) {
+    RH.history.pop(); RH.turnNo--; if (RH.mode === 'voice') RH.vm.pop();
+    RH.busy = false; rhDrawMeta(); rhDrawMsgs(false); rhLockInput(false);
+    const t2 = document.getElementById('rhText'); if (t2) t2.value = text;
+    rhNote(e.message + ' 같은 내용을 다시 보내 주세요.');
+  }
+}
+
+/* ---------- 고객 목소리 ---------- */
+function rhStopAudio() { if (RH.audio) { try { RH.audio.pause(); } catch (e) {} RH.audio = null; } }
+async function rhSpeakCustomer(text, force) {
+  RH.readyAt = Date.now();
+  if (RH.mode !== 'voice') return;
+  rhStopAudio();
+  try {
+    const res = await fetch(`${API_BASE}/api/tts`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, voice: RH.profile && RH.profile.gender === '여' ? 'nova' : 'onyx', style: 'bright', speed: 1.0, persona: 'Ignore any counselor tone. You are an ordinary Korean customer talking casually and a little guarded, with short natural sentences.' }) });
+    if (!res.ok) throw new Error('tts');
+    const blob = await res.blob(), url = URL.createObjectURL(blob), a = new Audio(url);
+    RH.audio = a;
+    a.onended = () => { URL.revokeObjectURL(url); if (RH.audio === a) { RH.audio = null; RH.readyAt = Date.now(); } };
+    await a.play();
+  } catch (e) { RH.audio = null; rhNote('고객 목소리를 재생하지 못했습니다. 글을 읽거나 "▶ 듣기"를 눌러 주세요.'); }
+}
+
+/* ---------- 마이크 ---------- */
+async function rhMicToggle() {
+  if (RH.mr) { rhMicStop(); return; }
+  if (RH.busy || RH.ended) return;
+  const interrupt = !!RH.audio; const delay = RH.audio ? null : Math.min(60, (Date.now() - RH.readyAt) / 1000);
+  rhStopAudio();
+  try {
+    if (!RH.stream || !RH.stream.active) RH.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (e) { rhNote('마이크를 사용할 수 없습니다. 브라우저의 마이크 허용을 확인하거나 글로 입력해 주세요.'); return; }
+  try {
+    const mime = crMime(), chunks = [];
+    const mr = mime ? new MediaRecorder(RH.stream, { mimeType: mime }) : new MediaRecorder(RH.stream);
+    RH.frames = []; RH.rm = { interrupt, delay };
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext; RH.ac = new AC();
+      const src = RH.ac.createMediaStreamSource(RH.stream); RH.an = RH.ac.createAnalyser(); RH.an.fftSize = 1024; src.connect(RH.an);
+      const buf = new Float32Array(RH.an.fftSize);
+      RH.sampler = setInterval(() => { RH.an.getFloatTimeDomainData(buf); let s = 0; for (let i = 0; i < buf.length; i++) s += buf[i] * buf[i]; RH.frames.push(20 * Math.log10(Math.sqrt(s / buf.length) + 1e-9)); }, 50);
+    } catch (e) { RH.an = null; }
+    mr.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+    mr.onstop = () => rhMicDone(chunks, mr.mimeType || mime || 'audio/webm');
+    mr.start(); RH.mr = mr; RH.recStart = Date.now();
+    const mic = document.getElementById('rhMic'); if (mic) mic.classList.add('rec');
+    rhNote('● 말씀하세요. 끝나면 마이크를 다시 누르세요.');
+    RH.recTimer = setTimeout(() => { if (RH.mr === mr) rhMicStop(); }, 90000);
+  } catch (e) { RH.mr = null; rhNote('녹음을 시작하지 못했습니다. 글로 입력해 주세요.'); }
+}
+function rhMicStop() {
+  clearTimeout(RH.recTimer);
+  const mr = RH.mr; if (!mr) return; RH.mr = null;
+  clearInterval(RH.sampler); try { RH.ac && RH.ac.close(); } catch (e) {}
+  const mic = document.getElementById('rhMic'); if (mic) mic.classList.remove('rec');
+  try { mr.state !== 'inactive' && mr.stop(); } catch (e) {}
+}
+async function rhMicDone(chunks, type) {
+  if (RH.cancelRec) { RH.cancelRec = false; return; }
+  const blob = new Blob(chunks, { type }), frames = RH.frames || [], rm = RH.rm || {};
+  if (blob.size < 1500) { rhNote('목소리가 거의 들리지 않았습니다. 다시 말씀해 주세요.'); return; }
+  rhNote('목소리를 글로 바꾸는 중…'); rhLockInput(true);
+  const ext = /mp4/.test(type) ? 'mp4' : /ogg/.test(type) ? 'ogg' : 'webm';
+  let text = '';
+  for (let k = 0; k < 2 && !text; k++) {
+    try {
+      const form = new FormData(); form.append('audio', blob, `rehearsal.${ext}`); form.append('ext', ext);
+      const res = await fetch(`${API_BASE}/api/consult/transcribe`, { method: 'POST', headers: { ...authHeaders() }, body: form });
+      if (res.ok) { const d = await res.json(); text = (d.text || '').trim(); break; }
+    } catch (e) {}
+  }
+  rhLockInput(false);
+  if (!text) { rhNote('목소리를 글로 바꾸지 못했습니다. 다시 말씀하시거나 글로 입력해 주세요.'); return; }
+  const an = rhAnalyzeFrames(frames, text) || {};
+  rhNote('');
+  rhSend(text, { speakSec: an.speakSec || 0, pauses: an.pauses || 0, longest: an.longest || 0, pace: an.pace || null, volStd: an.volStd == null ? null : an.volStd, delay: rm.delay == null ? null : rm.delay, interrupt: !!rm.interrupt });
+}
+function rhPause() { rhStopAudio(); if (RH.mr) { RH.cancelRec = true; rhMicStop(); } const m = document.getElementById('rhMic'); if (m) m.classList.remove('rec'); }
+function rhCleanup() {
+  rhStopAudio(); clearTimeout(RH.recTimer);
+  if (RH.mr) { RH.mr = null; clearInterval(RH.sampler); try { RH.ac && RH.ac.close(); } catch (e) {} }
+  if (RH.stream) { try { RH.stream.getTracks().forEach(t => t.stop()); } catch (e) {} RH.stream = null; }
+}
+
+/* ---------- 평가 ---------- */
+async function rhFinish() {
+  if (RH.busy) return;
+  const agentN = RH.history.filter(m => m.role === 'agent').length;
+  if (agentN < 3) { rhNote('최소 3번은 말해 본 뒤에 평가받을 수 있습니다.'); return; }
+  RH.busy = true; rhLockInput(true); rhCleanup();
+  const endBtn = document.getElementById('rhEnd'); if (endBtn) { endBtn.disabled = true; endBtn.textContent = '평가 중…'; }
+  rhNote('연습을 평가하는 중입니다… (약 20~40초)');
+  try {
+    const d = await rhApi('/api/rehearsal/report', { level: RH.level, profile: RH.profile, persona: RH.persona, history: RH.history.slice(), trustLog: RH.trustLog.slice() });
+    RH.report = d.report; RH.busy = false;
+    const st = rhStore(); RH.unlockedNow = 0;
+    const r = d.report, lv = RH.level;
+    st.best[lv] = Math.max(st.best[lv] || 0, r.total);
+    if (r.pass && lv >= st.unlocked && lv < 5) { st.unlocked = lv + 1; RH.unlockedNow = lv + 1; }
+    const dt = new Date();
+    st.history.unshift({ when: `${dt.getMonth() + 1}/${dt.getDate()}`, level: lv, total: r.total, pass: r.pass, mode: RH.mode, label: [RH.profile.age, RH.profile.job].filter(Boolean).join(' ').slice(0, 24) });
+    st.history = st.history.slice(0, 30); rhSave(st);
+    RH.view = 'report'; rhRender(); window.scrollTo(0, 0);
+  } catch (e) {
+    RH.busy = false; if (endBtn) { endBtn.disabled = false; endBtn.textContent = '끝내고 평가받기'; }
+    rhLockInput(!!RH.ended); rhNote(e.message);
+  }
+}
+function rhRing(score, pass) {
+  const R = 44, C = 2 * Math.PI * R, off = C * (1 - Math.max(0, Math.min(100, score)) / 100);
+  return `<div class="rh-ring"><svg viewBox="0 0 104 104" width="104" height="104" aria-hidden="true"><circle cx="52" cy="52" r="${R}" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="7"/><circle cx="52" cy="52" r="${R}" fill="none" stroke="${pass ? '#E3D3AA' : '#C98E7C'}" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 52 52)"/></svg><b>${score}</b></div>`;
+}
+function rhTrustSvg(log) {
+  if (!log || log.length < 2) return '';
+  const W = 300, H = 70, n = log.length, pts = log.map((v, i) => `${(6 + i * (W - 12) / (n - 1)).toFixed(1)},${(H - 8 - v / 100 * (H - 16)).toFixed(1)}`).join(' ');
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="고객 마음 열림 변화"><line x1="0" y1="${H - 8}" x2="${W}" y2="${H - 8}" stroke="#E7E2D6"/><polyline points="${pts}" fill="none" stroke="#101D33" stroke-width="2.2" stroke-linejoin="round"/>${log.map((v, i) => `<circle cx="${(6 + i * (W - 12) / (n - 1)).toFixed(1)}" cy="${(H - 8 - v / 100 * (H - 16)).toFixed(1)}" r="2.8" fill="#C5AB77"/>`).join('')}</svg>`;
+}
+function rhVoiceCards() {
+  if (RH.mode !== 'voice') return `<div class="rh-card"><h3>목소리 관찰</h3><div class="rp-note" style="margin-top:0">이번에는 글로 연습해서 말 속도 같은 수치는 없습니다. 음성으로 연습하면 말 속도·머뭇거림·답하기까지 걸린 시간을 볼 수 있습니다.</div></div>`;
+  const a = rhAggregate(RH.vm); if (!a) return '';
+  const paceTxt = a.pace == null ? '-' : a.pace + '<small style="display:inline;font-size:12px"> 음절/분</small>';
+  const paceNote = a.pace == null ? '말이 짧아 측정하지 못했습니다.' : a.pace > 380 ? '일반 대화(약 250~350)보다 빠른 편입니다.' : a.pace < 220 ? '일반 대화(약 250~350)보다 느린 편입니다.' : '일반 대화 범위(약 250~350)입니다.';
+  const perTurn = a.pauses / a.turns;
+  return `<div class="rh-card"><h3>목소리 관찰 (음성 연습)</h3><div class="rh-vm">
+    <div><span>말 속도</span><b>${paceTxt}</b><small>${paceNote}</small></div>
+    <div><span>머뭇거림 (0.7초 이상 멈춤)</span><b>${a.pauses}회</b><small>${a.pauses ? `가장 길게 ${a.longest.toFixed(1)}초 · ${perTurn >= 1.5 ? '말하는 중 멈춤이 잦은 편입니다.' : '말하는 중 멈춤은 많지 않았습니다.'}` : '말하는 중 긴 멈춤이 없었습니다.'}</small></div>
+    <div><span>고객 말 후 답하기까지</span><b>${a.delay == null ? '-' : a.delay.toFixed(1) + '초'}</b><small>${a.delay == null ? '측정된 구간이 없습니다.' : a.delay > 6 ? '답이 나오기까지 시간이 긴 편입니다.' : a.delay < 0.8 ? '바로 답하는 편입니다. 고객 말이 끝났는지 확인해 보세요.' : '평균적인 간격입니다.'}</small></div>
+    <div><span>고객 말 끊기</span><b>${a.interrupts}회</b><small>고객 목소리가 나오는 중에 말을 시작한 횟수입니다.</small></div>
+    <div><span>군더더기 말 ("음", "그니까" 등)</span><b>${a.fillers}회</b><small>글로 바꾼 내용 기준입니다. 변환 과정에서 빠질 수 있어 실제보다 적게 나올 수 있습니다.</small></div>
+    <div><span>한 번에 말하는 길이</span><b>${a.avgSyll}음절</b><small>${a.avgSyll > 140 ? '한 번에 길게 말하는 편입니다. 중간에 고객 반응을 물어보세요.' : '대화로 주고받는 길이입니다.'}</small></div>
+  </div><div class="rp-note">이 수치는 목소리에서 관찰된 것만 보여 줍니다. 긴장·감정 같은 심리 상태를 판단하는 값이 아니며, 마이크 거리와 주변 소음에 영향을 받습니다. 기준 범위는 일반적인 참고치입니다.</div></div>`;
+}
+function rhRenderReport() {
+  const r = RH.report, el = document.getElementById('rhBody'), st = rhStore();
+  const rates = r.ratings.map(x => `<div class="rh-rate"><span>${rhEsc(x.name)}</span><div class="t"><i style="width:${x.score * 20}%"></i></div><em>${x.score}/5</em>${x.comment ? `<div class="rh-rate-c">${rhEsc(x.comment)}</div>` : ''}</div>`).join('');
+  const quote = (q) => q ? `<q>${rhEsc(q)}</q>` : '';
+  const strengths = r.strengths.map(s => `<div class="rh-q">${quote(s.quote)}<span class="w">${rhEsc(s.why)}</span></div>`).join('');
+  const imps = r.improvements.map(s => `<div class="rh-q bad">${quote(s.quote)}<span class="w">${rhEsc(s.issue)}</span>${s.better ? `<span class="bt">이렇게 말해 보세요 → ${rhEsc(s.better)}</span>` : ''}</div>`).join('');
+  const tails = r.tailTraps.map(s => `<div class="rh-q${s.verdict === '아쉬움' ? ' bad' : ''}">${s.customerQuote ? `<q>고객: ${rhEsc(s.customerQuote)}</q>` : ''}${s.agentQuote ? `<q>나: ${rhEsc(s.agentQuote)}</q>` : ''}<span class="w"><b>${rhEsc(s.verdict)}</b></span>${s.better ? `<span class="bt">${rhEsc(s.better)}</span>` : ''}</div>`).join('');
+  const comp = r.compliance.map(c => `<div class="rh-q bad"><q>${rhEsc(c.quote)}</q><span class="w">${rhEsc(c.risk)}</span><span class="bt">${rhEsc(c.fix)}</span></div>`).join('');
+  const facts = r.factCheck.map(c => `<div class="rh-q"><q>${rhEsc(c.quote)}</q><span class="w">${rhEsc(c.note)}</span></div>`).join('');
+  const nxt = st.unlocked >= RH.level + 1 && RH.level < 5;
+  el.innerHTML = `
+    <div class="rh-score">${rhRing(r.total, r.pass)}<div><h2>${r.pass ? '통과했습니다' : '조금 더 연습해 봅시다'}</h2><p>${RH.level}단계 ${rhEsc(RH_LEVELS[RH.level - 1][0])} · 통과 기준 ${r.passScore}점${r.penalty ? `<br>기본 ${r.base}점 − 표현 점검 ${r.penalty}점` : ''}</p></div></div>
+    ${RH.unlockedNow ? `<div class="rh-unlock">${RH.unlockedNow}단계가 열렸습니다. 다음 도전을 해 보세요.</div>` : ''}
+    <div class="rh-card"><h3>총평</h3><div style="font-size:13.5px;line-height:1.75">${rhEsc(r.summary)}</div></div>
+    <div class="rh-card"><h3>항목별 평가</h3>${rates}</div>
+    ${r.trustLog && r.trustLog.length > 1 ? `<div class="rh-card"><h3>고객 마음 열림의 흐름</h3>${rhTrustSvg(r.trustLog)}<div class="rp-note" style="margin-top:6px">AI가 연습용으로 추정한 값입니다. 오르내린 지점의 말을 아래 항목과 함께 살펴보세요.</div></div>` : ''}
+    <div class="rh-card"><h3>고객의 속마음</h3><div style="font-size:13px;line-height:1.7"><b>${r.hidden.revealed ? '끌어냈습니다' : '끌어내지 못했습니다'}</b> — ${rhEsc(r.hidden.comment)}</div><div class="rh-q"><span class="w">이 고객의 숨은 이유: ${rhEsc(RH.persona.hiddenReason)}</span></div></div>
+    ${strengths ? `<div class="rh-card"><h3>잘한 말</h3>${strengths}</div>` : ''}
+    ${imps ? `<div class="rh-card"><h3>고치면 좋은 말</h3>${imps}</div>` : ''}
+    ${tails ? `<div class="rh-card"><h3>말꼬리 잡기 대응</h3>${tails}</div>` : ''}
+    ${comp ? `<div class="rh-card"><h3>표현 점검 (고객에게 오해를 줄 수 있는 말)</h3>${comp}<div class="rp-note">고정된 규칙으로 찾은 표현입니다. 같은 말이면 항상 같은 결과가 나옵니다.</div></div>` : ''}
+    ${facts ? `<div class="rh-card"><h3>근거 확인이 필요한 설명</h3>${facts}<div class="rp-note">맞고 틀림을 판단한 것이 아닙니다. 실제 상담 전에 약관·상품설명서로 확인해 두세요.</div></div>` : ''}
+    ${rhVoiceCards()}
+    ${r.nextActions.length ? `<div class="rh-card"><h3>다음 연습 과제</h3><ul class="rh-list">${r.nextActions.map(x => `<li>${rhEsc(x)}</li>`).join('')}</ul></div>` : ''}
+    <div class="rh-actions"><button type="button" class="rh-go" id="rhAgain">같은 고객으로 다시</button>${nxt ? '<button type="button" class="rh-ghost" id="rhNext">다음 단계로</button>' : ''}<button type="button" class="rh-ghost" id="rhHome">처음으로</button></div>
+    <div class="rp-note" style="text-align:center">AI가 만든 연습용 평가입니다. 이 결과는 이 기기에만 저장되고, 설계사 본인만 볼 수 있습니다.</div>`;
+  document.getElementById('rhAgain').addEventListener('click', () => { RH.form = Object.assign({}, RH.profile); RH.view = 'lobby'; RH.msgLobby = ''; rhRender(); rhStartAfterRender(); });
+  const nb = document.getElementById('rhNext'); if (nb) nb.addEventListener('click', () => { RH.form = Object.assign({}, RH.profile); RH.level = RH.level + 1; RH.view = 'lobby'; RH.msgLobby = ''; rhRender(); rhStartAfterRender(); });
+  document.getElementById('rhHome').addEventListener('click', () => { RH.view = 'lobby'; RH.msgLobby = ''; rhRender(); window.scrollTo(0, 0); });
+}
+function rhStartAfterRender() { const b = document.getElementById('rhStart'); if (b && !b.disabled) b.click(); }
+
+/* ---------- 관리자: 제안 승인 · 월별 연습 횟수 ---------- */
+async function rhAdminRender() {
+  const blk = document.getElementById('rhAdminBlock'); if (!blk) return;
+  const msg = document.getElementById('rhAdMsg');
+  try {
+    const res = await fetch(`${API_BASE}/api/admin/rehearsal`, { headers: authHeaders() });
+    const d = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(d.error || '불러오지 못했습니다.');
+    msg.textContent = '';
+    const pend = d.cases.filter(c => c.status === 'pending'), appr = d.cases.filter(c => c.status === 'approved');
+    const row = (c, acts) => `<div class="admin-row"><div class="who">${rhEsc(c.text)}<small>${rhEsc(c.name || '')} · ${rhEsc(String(c.created_at || '').slice(0, 10))}</small></div><div class="admin-actions">${acts}</div></div>`;
+    document.getElementById('rhAdPending').innerHTML = pend.length ? pend.map(c => row(c, `<button type="button" class="admin-btn approve" data-rh="approve" data-id="${c.id}">승인</button><button type="button" class="admin-btn reject" data-rh="reject" data-id="${c.id}">거절</button>`)).join('') : '<div class="admin-empty">승인 대기 중인 제안이 없습니다.</div>';
+    document.getElementById('rhAdApproved').innerHTML = appr.length ? appr.map(c => row(c, `<button type="button" class="admin-btn deactivate" data-rh="delete" data-id="${c.id}">삭제</button>`)).join('') : '<div class="admin-empty">승인된 사례가 없습니다.</div>';
+    document.getElementById('rhAdUsage').innerHTML = d.usage.length ? d.usage.map(u => `<div class="admin-row"><div class="who">${rhEsc(u.name)}</div><div class="who"><b>${u.n}회</b></div></div>`).join('') : '<div class="admin-empty">이번 달 연습 기록이 없습니다.</div>';
+    blk.querySelectorAll('[data-rh]').forEach(b => b.addEventListener('click', async () => {
+      b.disabled = true;
+      try { const r2 = await fetch(`${API_BASE}/api/admin/rehearsal/cases/${b.dataset.id}`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders() }, body: JSON.stringify({ action: b.dataset.rh }) }); if (!r2.ok) throw new Error('처리하지 못했습니다.'); rhAdminRender(); }
+      catch (e) { msg.textContent = e.message; b.disabled = false; }
+    }));
+  } catch (e) { msg.textContent = e.message; }
 }
 
 /* ============================================================
@@ -2760,6 +3266,8 @@ document.querySelectorAll('.tabbtn').forEach(btn => {
     if (btn.dataset.tab === 'home') homeRender();
     if (btn.dataset.tab === 'report') repRender();
     if (btn.dataset.tab === 'more') moreRender();
+    if (btn.dataset.tab !== 'rehearsal') rhPause();
+    if (btn.dataset.tab === 'rehearsal') rhRender();
   });
 });
 lumiShellInit();
@@ -3591,11 +4099,12 @@ async function renderAdminPanel() {
   document.getElementById('termsAdminBlock').style.display = 'none'; // 약관·특약 수동 입력은 쓰지 않아 숨김 (서버 데이터는 그대로 보존)
   document.getElementById('claimsAdminBlock').style.display = 'none'; // 보상사례 수동 입력은 쓰지 않아 숨김 (서버 데이터는 그대로 보존)
   document.getElementById('knowledgeBlock').style.display = isSuper ? 'block' : 'none';
+  document.getElementById('rhAdminBlock').style.display = isSuper ? 'block' : 'none';
   document.getElementById('adminScopeNote').textContent = isSuper
     ? '전체 지사의 설계사가 보입니다. 승인/거절/승인취소 처리해주세요.'
     : '우리 지사 소속 설계사만 보입니다. 승인/거절/승인취소 처리해주세요.';
   const tasks = [renderAdminUsers()]; // 지사장은 가입 승인 관리만 사용
-  if (isSuper) tasks.push(renderAdminBranches(), populateBaBranchSelect(), renderAdminProducts(), renderKnowledge());
+  if (isSuper) tasks.push(renderAdminBranches(), populateBaBranchSelect(), renderAdminProducts(), renderKnowledge(), rhAdminRender());
   await Promise.all(tasks);
 }
 
