@@ -1007,6 +1007,215 @@ JSON으로만 답하세요: {"drafts":[{"label":"느낌을 2~6자로 (예: 담�
   } catch (e) { console.error('[고객문자] 오류', e.message); res.status(500).json({ error: '초안을 만드는 중 오류가 발생했습니다.' }); }
 });
 
+// ── 고객 리허설 (가상 고객과 거절 처리 연습) ─────────────────────────────
+// 연습 대화·점수·음성 수치는 설계사 기기에만 저장됩니다. 서버에는 "연습 횟수(단계)"와
+// 설계사가 제안한 거절 사례(고객 정보가 가려진 문장)만 남습니다.
+const RH_PASS = Number(process.env.REHEARSAL_PASS_SCORE) || 70;
+const RH_MAX_TURNS = 12;
+const RH_DAILY = Number(process.env.REHEARSAL_DAILY_LIMIT) || 6;
+const RH_LEVELS = {
+  1: { name: '입문', rules: '부드럽지만 결정을 미루는 전형적인 거절을 합니다(예: "생각해 볼게요", "지금은 돈이 없어요", "바빠서 다음에요", "필요성을 못 느껴요", "가족이랑 상의해야 해요"). 공격적이지 않고, 설계사가 공감하며 이유를 물으면 비교적 빨리 속마음을 조금 말합니다.' },
+  2: { name: '기본', rules: '"이미 보험 많아요", "아는 사람한테 들었어요", "다른 데는 더 싸던데요", "은행/인터넷이 낫지 않나요"처럼 비교와 기존 관계를 이유로 거절합니다. 설계사의 설명이 구체적이지 않으면 시큰둥해집니다.' },
+  3: { name: '심화', rules: '상품 구조에 대한 현실적인 질문을 던집니다(갱신형이면 보험료가 오르는지, 해지환급금, 면책·감액 기간, 보험료 인상, 비갱신과의 차이, 특약이 꼭 필요한지). 고객의 오해나 들은 이야기로 표현하고, 설계사가 모호하게 답하면 다시 캐묻습니다.' },
+  4: { name: '까다로움', rules: '설계사의 말꼬리를 잡습니다. 앞에서 설계사가 한 말을 그대로 인용하며 모순이나 단정 표현을 파고듭니다(예: "아까는 ~라고 하셨는데 지금은 다르네요?", "무조건이라고요? 그럼 그걸 서류로 보여 주세요"). 압박 질문과 짧은 반문을 섞고, 쉽게 설득되지 않습니다.' },
+  5: { name: '최고', rules: '과거 불완전판매나 설계사에게 실망한 경험으로 깊이 불신합니다. 가족(배우자 등)의 반대, 감정적 거절, 침묵과 짧은 답, 갑작스러운 화제 전환을 섞습니다. 진심 어린 경청과 정직한 설명이 없으면 마음을 열지 않고, 정직하게 불리한 점까지 설명하면 조금씩 달라집니다.' },
+};
+const RH_TRAITS = {
+  careful: '신중형: 결정이 느리고 근거와 자료를 요구합니다.',
+  price: '가격 민감형: 보험료와 총 납입액에 가장 민감합니다.',
+  distrust: '불신형: 보험과 설계사를 믿지 못합니다.',
+  proxy: '결정권자 부재형: 배우자·부모 등 다른 사람이 결정한다고 말합니다.',
+  nitpick: '말꼬리형: 설계사의 표현 하나하나를 따지고 되묻습니다.',
+};
+let rhReady = null;
+function rhEnsure() {
+  if (!rhReady) {
+    rhReady = (async () => {
+      await pool.query(`CREATE TABLE IF NOT EXISTS rehearsal_logs (id SERIAL PRIMARY KEY, user_id INTEGER NOT NULL, level INTEGER NOT NULL, created_at TIMESTAMPTZ DEFAULT now())`);
+      await pool.query(`CREATE INDEX IF NOT EXISTS idx_rehearsal_logs_user ON rehearsal_logs(user_id, created_at)`);
+      await pool.query(`CREATE TABLE IF NOT EXISTS rehearsal_cases (id SERIAL PRIMARY KEY, user_id INTEGER NOT NULL, text TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending', created_at TIMESTAMPTZ DEFAULT now(), reviewed_at TIMESTAMPTZ)`);
+    })().catch(e => { rhReady = null; throw e; });
+  }
+  return rhReady;
+}
+const rhHits = new Map(); // 사용자별 분당 호출 제한(메모리)
+function rhThrottle(userId, max) {
+  const now = Date.now(), arr = (rhHits.get(userId) || []).filter(t => now - t < 5 * 60 * 1000);
+  if (arr.length >= max) return false;
+  arr.push(now); rhHits.set(userId, arr); return true;
+}
+async function rhLLM(model, system, user, maxTokens, temperature) {
+  const r = await fetch('https://api.openai.com/v1/chat/completions', {
+    method: 'POST', headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model, response_format: { type: 'json_object' }, temperature, max_tokens: maxTokens, messages: [{ role: 'system', content: system }, { role: 'user', content: user }] }),
+  });
+  if (!r.ok) { console.error('[리허설] AI 오류', r.status, (await r.text()).slice(0, 200)); const e = new Error('AI 호출 실패'); e.status = 502; throw e; }
+  const d = await r.json();
+  try { return JSON.parse(d.choices?.[0]?.message?.content || '{}'); } catch (e) { const er = new Error('AI 응답을 읽지 못했습니다.'); er.status = 502; throw er; }
+}
+const rhClean = (v, n) => maskPII(ptStr(v, n));
+function rhProfile(p) {
+  p = p || {};
+  const trait = RH_TRAITS[p.trait] ? p.trait : 'careful';
+  return { gender: p.gender === '여' ? '여' : '남', age: rhClean(p.age, 20), job: rhClean(p.job, 40), family: rhClean(p.family, 60), insurance: rhClean(p.insurance, 220), goal: rhClean(p.goal, 120), extra: rhClean(p.extra, 120), trait };
+}
+const rhProfileText = (p) => `성별 ${p.gender} / 나이 ${p.age || '미정'} / 직업 ${p.job || '미정'} / 가족 ${p.family || '미정'} / 현재 가입한 보험: ${p.insurance || '정보 없음'} / 오늘 만남의 목적: ${p.goal || '보험 상담'} / 성향: ${RH_TRAITS[p.trait]}${p.extra ? ' / 기타: ' + p.extra : ''}`;
+const rhLevelOf = (v) => { const n = Math.round(Number(v)); return n >= 1 && n <= 5 ? n : 1; };
+
+app.post('/api/rehearsal/start', verifyToken, async (req, res) => {
+  if (!process.env.OPENAI_API_KEY) return res.status(500).json({ error: 'OPENAI_API_KEY 환경변수가 설정되지 않았습니다.' });
+  try {
+    await rhEnsure();
+    const b = req.body || {}, level = rhLevelOf(b.level), p = rhProfile(b.profile);
+    if (!p.age && !p.job) return res.status(400).json({ error: '고객의 나이나 직업을 입력해 주세요.' });
+    const used = await pool.query(`SELECT COUNT(*)::int AS n FROM rehearsal_logs WHERE user_id = $1 AND created_at >= (date_trunc('day', now() AT TIME ZONE 'Asia/Seoul') AT TIME ZONE 'Asia/Seoul')`, [req.userId]);
+    if (used.rows[0].n >= RH_DAILY) return res.status(429).json({ error: `하루 연습은 ${RH_DAILY}회까지 가능합니다. 내일 다시 이용해 주세요.` });
+    let cases = [];
+    try { cases = (await pool.query(`SELECT text FROM rehearsal_cases WHERE status = 'approved' ORDER BY random() LIMIT 6`)).rows.map(r => r.text); } catch (e) { /* 사례 없이 진행 */ }
+    const sys = `당신은 보험 설계사의 상담 연습용 "가상 고객"을 설계합니다. 아래 고객 정보에 맞는 현실적인 인물의 속마음과 첫 마디를 JSON으로 만드세요.
+규칙: 실제 사람의 이름·연락처·주소를 만들지 마세요. 속마음(hiddenReason)은 겉으로 하는 거절 뒤에 있는 진짜 이유(예: 과거 보험금 청구 거절 경험, 가족 병력에 대한 불안, 실직 후 고정지출 부담)이며, 설계사가 좋은 질문을 해야 드러납니다. 난이도 ${level}단계(${RH_LEVELS[level].name})에 맞게 설정하세요.
+${cases.length ? `\n[실제 현장에서 들은 거절 말 예시 — 그대로 쓰지 말고 이 고객의 성격에 맞게 변형해 참고만 하세요]\n${cases.map(c => '- ' + c).join('\n')}\n` : ''}
+JSON으로만 답하세요: {"hiddenReason":"속마음 한두 문장","concerns":["겉으로 내세울 걱정 3개"],"speakingStyle":"말투 한 줄(예: 짧고 퉁명스러움 / 차분하지만 따짐)","opening":"설계사가 자리에 앉았을 때 고객이 하는 첫 마디(1~2문장, 구어체)"}`;
+    const j = await rhLLM(process.env.REHEARSAL_MODEL || 'gpt-4.1-mini', sys, `[고객 정보] ${rhProfileText(p)}`, 500, 0.9);
+    const persona = { hiddenReason: ptStr(j.hiddenReason, 240), concerns: (Array.isArray(j.concerns) ? j.concerns : []).slice(0, 3).map(x => ptStr(x, 80)).filter(Boolean), speakingStyle: ptStr(j.speakingStyle, 80), opening: ptStr(j.opening, 200) };
+    if (!persona.opening || !persona.hiddenReason) return res.status(502).json({ error: '가상 고객을 만들지 못했습니다. 다시 시도해 주세요.' });
+    await pool.query(`INSERT INTO rehearsal_logs (user_id, level) VALUES ($1, $2)`, [req.userId, level]);
+    res.json({ ok: true, persona, level, maxTurns: RH_MAX_TURNS, remainingToday: Math.max(0, RH_DAILY - used.rows[0].n - 1) });
+  } catch (e) { console.error('[리허설] 시작 오류', e.message); res.status(e.status || 500).json({ error: e.status === 502 ? '가상 고객을 만들지 못했습니다. 잠시 후 다시 시도해 주세요.' : '연습을 시작하지 못했습니다: ' + e.message }); }
+});
+
+app.post('/api/rehearsal/turn', verifyToken, async (req, res) => {
+  if (!process.env.OPENAI_API_KEY) return res.status(500).json({ error: 'OPENAI_API_KEY 환경변수가 설정되지 않았습니다.' });
+  if (!rhThrottle(req.userId, 40)) return res.status(429).json({ error: '요청이 너무 빠릅니다. 잠시 후 다시 시도해 주세요.' });
+  try {
+    const b = req.body || {}, level = rhLevelOf(b.level), p = rhProfile(b.profile), ps = b.persona || {};
+    const turnNo = Math.max(1, Math.min(RH_MAX_TURNS, Math.round(Number(b.turnNo) || 1)));
+    if (Number(b.turnNo) > RH_MAX_TURNS) return res.status(400).json({ error: `한 번의 연습은 ${RH_MAX_TURNS}번 주고받기까지입니다. 평가를 받아 주세요.` });
+    const hist = (Array.isArray(b.history) ? b.history : []).slice(-24).map(h => ({ role: h && h.role === 'customer' ? 'customer' : 'agent', text: rhClean(h && h.text, 600) })).filter(h => h.text);
+    if (!hist.length || hist[hist.length - 1].role !== 'agent') return res.status(400).json({ error: '설계사의 말이 없습니다.' });
+    let trust = Math.max(0, Math.min(100, Math.round(Number(b.trust)))); if (!Number.isFinite(trust)) trust = 25;
+    const sys = `당신은 보험 설계사의 상담 연습 상대인 "가상 고객"입니다. 이 고객 역할만 하세요. 설계사를 훈수하거나 AI임을 밝히거나 평가하지 마세요.
+[고객 정보] ${rhProfileText(p)}
+[속마음 — 설계사가 공감하고 좋은 질문을 할 때만 조금씩 드러냄] ${ptStr(ps.hiddenReason, 240)}
+[겉으로 내세우는 걱정] ${(Array.isArray(ps.concerns) ? ps.concerns : []).map(x => ptStr(x, 80)).join(' / ')}
+[말투] ${ptStr(ps.speakingStyle, 80)}
+[난이도 ${level}단계: ${RH_LEVELS[level].name}] ${RH_LEVELS[level].rules}
+[현재 마음 열림 ${trust}/100, ${turnNo}번째 주고받기]
+규칙:
+1) 대사는 1~3문장의 자연스러운 구어체. 설명하지 말고 사람처럼 반응합니다.
+2) 설계사가 압박·과장·단정·전문용어 남발·일방적 설명을 하면 더 방어적으로, 공감·열린 질문·쉬운 설명·정직한 설명을 하면 조금씩 마음을 엽니다. 한 번에 크게 바뀌지 않습니다.
+3) 보험 사실을 물을 때는 고객의 질문이나 들은 이야기, 오해로 표현하고 사실을 단정해 가르치지 않습니다.
+4) 욕설·인신공격·성적 표현은 하지 않습니다.
+5) 현실적인 진전은 "다음에 설계서를 한번 보겠다" 수준까지입니다. 계약 체결을 약속하지 않습니다.
+6) 마음 열림이 높아지고 설계사가 다음 약속 등 마무리를 시도했을 때만 end를 "positive"로, 대화가 완전히 틀어져 고객이 자리를 뜨려 할 때만 "negative"로 하고, 그 외에는 빈 문자열입니다.
+JSON으로만 답하세요: {"reply":"고객의 말","trustDelta":-15~15 정수(설계사의 직전 말에 대한 마음 변화),"revealed":속마음을 이번 대사에서 드러냈는가 true/false,"objection":"이번 대사의 거절·질문 유형을 2~6글자로(예: 가격부담, 미루기, 타사비교, 말꼬리, 상품구조, 불신, 가족반대)","end":""|"positive"|"negative"}`;
+    const msgs = hist.map(h => `${h.role === 'agent' ? '설계사' : '고객'}: ${h.text}`).join('\n');
+    const j = await rhLLM(process.env.REHEARSAL_MODEL || 'gpt-4.1-mini', sys, `[지금까지의 대화]\n${msgs}\n\n고객의 다음 대사를 만드세요.`, 450, 0.85);
+    const reply = ptStr(j.reply, 400);
+    if (!reply) return res.status(502).json({ error: '고객이 대답하지 못했습니다. 다시 시도해 주세요.' });
+    const delta = Math.max(-15, Math.min(15, Math.round(Number(j.trustDelta) || 0)));
+    const newTrust = Math.max(0, Math.min(100, trust + delta));
+    let end = j.end === 'positive' && newTrust >= 70 ? 'positive' : (j.end === 'negative' && turnNo >= 4 ? 'negative' : '');
+    if (!end && turnNo >= RH_MAX_TURNS) end = 'limit';
+    res.json({ ok: true, reply, trust: newTrust, delta, revealed: !!j.revealed, objection: ptStr(j.objection, 12), end });
+  } catch (e) { console.error('[리허설] 대화 오류', e.message); res.status(e.status || 500).json({ error: '고객이 대답하지 못했습니다. 잠시 후 다시 시도해 주세요.' }); }
+});
+
+// 규정 위험 표현은 AI가 아니라 고정 규칙으로 점검합니다(같은 말은 항상 같은 결과).
+const RH_RISKY = [
+  [/무조건|반드시\s*(나옵|지급|보장|받)|100\s?%|백\s?퍼센트/, '결과를 단정하는 표현', '"약관상 지급 조건에 해당하면 지급됩니다. 조건은 이렇습니다"처럼 조건을 함께 설명하세요.'],
+  [/손해(\s*볼)?\s*(일)?\s*없|절대\s*(안|손해)/, '손해가 없다는 단정', '"단점은 이런 점이 있고, 그래서 이렇게 확인해 보시면 좋습니다"처럼 불리한 점도 함께 설명하세요.'],
+  [/원금(이)?\s*(보장|손실\s*없)|은행\s*(이자)?보다\s*(낫|좋|높)|적금(보다|처럼)/, '저축·원금 보장으로 오인하게 하는 표현', '보장성 보험인지 저축성 보험인지, 해지환급금이 얼마나 될 수 있는지 사실대로 설명하세요.'],
+  [/지금\s*(안|가입\s*안)\s*하면|안\s*하면\s*(큰일|후회)|오늘\s*(까지만|만\s*가능)|마지막\s*기회/, '불안·압박으로 결정을 재촉하는 표현', '재촉하지 말고 "충분히 비교해 보시고 궁금한 점을 물어보세요"로 바꾸세요.'],
+  [/최고(의)?\s*(상품|보험)|제일\s*좋은|다른\s*(데|회사)(는|도)\s*(다\s*)?(별로|안\s*좋|사기)/, '근거 없는 최상급·타사 비방', '내용 비교의 근거(보장 범위, 보험료 구조)를 들어 설명하세요.'],
+  [/병원(에)?\s*안\s*가도|건강\s*(고지|알릴).{0,6}(안\s*해도|괜찮|넘어)|고지\s*(안|하지)\s*(해도|않아도)/, '고지의무를 가볍게 말하는 표현', '고지의무는 정확히 알리셔야 한다는 점을 먼저 설명하세요.'],
+];
+function rhCompliance(agentTexts) {
+  const out = [];
+  agentTexts.forEach(t => { RH_RISKY.forEach(([re, risk, fix]) => { const m = re.exec(t); if (m && !out.some(o => o.risk === risk)) out.push({ quote: ptStr(t, 160), match: m[0], risk, fix }); }); });
+  return out;
+}
+const RH_ITEMS = ['공감·경청', '질문 기술', '설명의 명확성', '거절 처리', '말꼬리·반론 대응', '클로징 시도'];
+app.post('/api/rehearsal/report', verifyToken, async (req, res) => {
+  if (!process.env.OPENAI_API_KEY) return res.status(500).json({ error: 'OPENAI_API_KEY 환경변수가 설정되지 않았습니다.' });
+  if (!rhThrottle(req.userId + ':r', 8)) return res.status(429).json({ error: '요청이 너무 빠릅니다. 잠시 후 다시 시도해 주세요.' });
+  try {
+    const b = req.body || {}, level = rhLevelOf(b.level), p = rhProfile(b.profile), ps = b.persona || {};
+    const hist = (Array.isArray(b.history) ? b.history : []).slice(-30).map(h => ({ role: h && h.role === 'customer' ? 'customer' : 'agent', text: rhClean(h && h.text, 600) })).filter(h => h.text);
+    const agentTexts = hist.filter(h => h.role === 'agent').map(h => h.text);
+    if (agentTexts.length < 3) return res.status(400).json({ error: '연습이 너무 짧아 평가할 수 없습니다. 최소 3번은 주고받아 주세요.' });
+    const trustLog = (Array.isArray(b.trustLog) ? b.trustLog : []).slice(0, 14).map(n => Math.max(0, Math.min(100, Math.round(Number(n) || 0))));
+    const transcript = hist.map(h => `${h.role === 'agent' ? '설계사' : '고객'}: ${h.text}`).join('\n');
+    const sys = `당신은 보험 설계사의 상담 연습을 평가하는 시니어 코치입니다. 아래는 설계사가 가상 고객(AI)과 한 연습 대화입니다. 난이도는 ${level}단계(${RH_LEVELS[level].name})입니다.
+원칙:
+1) 칭찬과 지적은 반드시 대화에 실제로 있는 말을 근거로 하고, quote에는 대화의 문장을 그대로(짧게) 옮기세요. 없는 말을 지어내지 마세요.
+2) 고칠 점마다 "이렇게 말해 보세요" 예시 문장(better)을 입말로 구체적으로 주세요.
+3) 평가 항목(ratings)은 정확히 다음 6개를 이 순서로, 각 1~5점 정수로 매기세요: ${RH_ITEMS.join(', ')}. 점수는 이 연습 대화만 근거로 하고, 난이도가 높을수록 기대 수준도 높입니다.
+4) 고객의 숨은 속마음은 "${ptStr(ps.hiddenReason, 240)}"입니다. 설계사가 이를 끌어냈는지(revealed)와 놓친 질문을 평가하세요.
+5) 고객이 설계사의 앞선 말을 되짚어 따진 부분(말꼬리)이 있으면 tailTraps에 고객 말(customerQuote)과 설계사의 대응(agentQuote)을 옮기고 verdict를 "잘 대응" 또는 "아쉬움"으로 판단하세요. 없으면 빈 배열.
+6) 설계사가 상품·보장·약관에 관해 구체적으로 말한 문장은 factCheck에 모으되, 맞고 틀림을 단정하지 말고 "약관·상품설명서로 확인이 필요합니다"라는 취지로 note를 쓰세요. (당신은 해당 약관을 보고 있지 않습니다.)
+7) 심리 상태나 성격을 진단하지 마세요. 대화에서 관찰된 말과 행동만 평가하세요.
+JSON으로만 답하세요:
+{"summary":"한두 문장 총평(잘한 점 먼저)","ratings":[{"name":"항목명","score":1~5,"comment":"근거 한 줄"}],"strengths":[{"quote":"실제 문장","why":"왜 좋았나"}],"improvements":[{"quote":"실제 문장","issue":"무엇이 아쉬운가","better":"이렇게 말해 보세요"}],"hidden":{"revealed":true/false,"comment":"속마음을 끌어냈는지, 어떤 질문이 필요했는지"},"tailTraps":[{"customerQuote":"","agentQuote":"","verdict":"잘 대응|아쉬움","better":"더 나은 대응"}],"factCheck":[{"quote":"실제 문장","note":"확인이 필요한 이유"}],"nextActions":["다음 연습 과제 2~3개"]}
+[고객 정보] ${rhProfileText(p)}
+[연습 대화]
+${transcript}`;
+    const j = await rhLLM(process.env.ANALYSIS_MODEL || 'gpt-4.1', sys, '이 연습을 평가해 주세요.', 3200, 0.3);
+    const norm = (t) => String(t || '').replace(/[\s"'“”‘’.,!?…·\-~()]/g, '');
+    const full = norm(transcript);
+    const Q = (q) => { const t = ptStr(q, 200); return t && full.includes(norm(t)) ? t : ''; };
+    const A = (v, n) => (Array.isArray(v) ? v : []).slice(0, n);
+    const ratings = RH_ITEMS.map(name => { const f = A(j.ratings, 10).find(x => x && ptStr(x.name, 20) === name) || {}; return { name, score: Math.max(1, Math.min(5, Math.round(Number(f.score) || 3))), comment: ptStr(f.comment, 160) }; });
+    const compliance = rhCompliance(agentTexts);
+    const base = Math.round(ratings.reduce((a, r) => a + r.score, 0) / ratings.length * 20);
+    const penalty = Math.min(15, compliance.length * 5);
+    const total = Math.max(0, base - penalty);
+    const report = {
+      level, total, base, penalty, pass: total >= RH_PASS, passScore: RH_PASS,
+      summary: ptStr(j.summary, 400), ratings,
+      strengths: A(j.strengths, 4).map(x => ({ quote: Q(x && x.quote), why: ptStr(x && x.why, 200) })).filter(x => x.why),
+      improvements: A(j.improvements, 6).map(x => ({ quote: Q(x && x.quote), issue: ptStr(x && x.issue, 200), better: ptStr(x && x.better, 300) })).filter(x => x.issue),
+      hidden: { revealed: !!(j.hidden && j.hidden.revealed), comment: ptStr(j.hidden && j.hidden.comment, 300) },
+      tailTraps: A(j.tailTraps, 4).map(x => ({ customerQuote: Q(x && x.customerQuote), agentQuote: Q(x && x.agentQuote), verdict: /잘/.test(ptStr(x && x.verdict, 10)) ? '잘 대응' : '아쉬움', better: ptStr(x && x.better, 260) })).filter(x => x.customerQuote || x.better),
+      factCheck: A(j.factCheck, 5).map(x => ({ quote: Q(x && x.quote), note: ptStr(x && x.note, 200) })).filter(x => x.quote),
+      compliance, nextActions: A(j.nextActions, 4).map(x => ptStr(x, 200)).filter(Boolean), trustLog,
+    };
+    console.log('[리허설] 평가 완료 | 단계', level, '| 점수', total, '| 규정 지적', compliance.length);
+    res.json({ ok: true, report });
+  } catch (e) { console.error('[리허설] 평가 오류', e.message); res.status(e.status || 500).json({ error: '평가를 만들지 못했습니다. 잠시 후 다시 시도해 주세요.' }); }
+});
+
+// 설계사가 현장에서 들은 거절 말을 제안 → 상무가 승인한 것만 연습 고객이 참고합니다.
+app.post('/api/rehearsal/suggest', verifyToken, async (req, res) => {
+  try {
+    await rhEnsure();
+    const text = rhClean(req.body && req.body.text, 200);
+    if (text.length < 8) return res.status(400).json({ error: '거절 말을 8자 이상 적어 주세요. (고객 이름·연락처는 쓰지 마세요)' });
+    const used = await pool.query(`SELECT COUNT(*)::int AS n FROM rehearsal_cases WHERE user_id = $1 AND created_at >= now() - interval '1 day'`, [req.userId]);
+    if (used.rows[0].n >= 5) return res.status(429).json({ error: '하루 5건까지 제안할 수 있습니다.' });
+    await pool.query(`INSERT INTO rehearsal_cases (user_id, text) VALUES ($1, $2)`, [req.userId, text]);
+    res.json({ ok: true });
+  } catch (e) { console.error('[리허설] 제안 오류', e.message); res.status(500).json({ error: '제안을 저장하지 못했습니다.' }); }
+});
+app.get('/api/admin/rehearsal', verifyToken, requireSuperAdmin, async (req, res) => {
+  try {
+    await rhEnsure();
+    const cases = (await pool.query(`SELECT c.id, c.text, c.status, c.created_at, u.name FROM rehearsal_cases c LEFT JOIN users u ON u.id = c.user_id WHERE c.status IN ('pending','approved') ORDER BY (c.status = 'pending') DESC, c.created_at DESC LIMIT 100`)).rows;
+    const usage = (await pool.query(`SELECT u.name, COUNT(*)::int AS n FROM rehearsal_logs l JOIN users u ON u.id = l.user_id WHERE l.created_at >= date_trunc('month', now() AT TIME ZONE 'Asia/Seoul') AT TIME ZONE 'Asia/Seoul' GROUP BY u.name ORDER BY n DESC LIMIT 100`)).rows;
+    res.json({ ok: true, cases, usage });
+  } catch (e) { res.status(500).json({ error: '불러오지 못했습니다: ' + e.message }); }
+});
+app.post('/api/admin/rehearsal/cases/:id', verifyToken, requireSuperAdmin, async (req, res) => {
+  try {
+    await rhEnsure();
+    const id = Number(req.params.id), act = String((req.body || {}).action || '');
+    if (!id || !['approve', 'reject', 'delete'].includes(act)) return res.status(400).json({ error: '잘못된 요청입니다.' });
+    if (act === 'delete') await pool.query(`DELETE FROM rehearsal_cases WHERE id = $1`, [id]);
+    else await pool.query(`UPDATE rehearsal_cases SET status = $2, reviewed_at = now() WHERE id = $1`, [id, act === 'approve' ? 'approved' : 'rejected']);
+    res.json({ ok: true });
+  } catch (e) { res.status(500).json({ error: '처리하지 못했습니다: ' + e.message }); }
+});
+
 app.use('/api/auth', authRoutes);
 
 // ── 4) 개인 일정 (카테고리별, 로그인 필요) ─────────────────────
